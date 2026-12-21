@@ -72,6 +72,7 @@ function addGlyph(glyph) {
 
 function changeArrangement(arrange) {
     let target = currentGlyph.getNonReverse();
+    if (target === GLYPH.empty_glyph) return;
     switch (arrange) {
         case ARRANGE.HORIZONTAL:
         case ARRANGE.VERTICAL:
@@ -173,6 +174,7 @@ function updateCustomGlyphs() {
 }
 
 function addCustom() {
+    if (currentGlyph === GLYPH.empty_glyph) return;
     CUSTOM_GLYPH.push(currentGlyph);
     updateCustomGlyphs()
 }
