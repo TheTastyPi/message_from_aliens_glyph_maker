@@ -35,6 +35,11 @@ function updateCurrentGlyph(undo = false) {
     } else {
         ARRANGE_BTN[ARRANGE.REVERSE].classList.remove("highlight");
     }
+    if (currentGlyph.getNonReverse().hasSpace) {
+        ARRANGE_BTN[9].classList.add("highlight");
+    } else {
+        ARRANGE_BTN[9].classList.remove("highlight");
+    }
     if (!undo) UNDO_HISTORY.push(currentGlyph);
 }
 
@@ -128,6 +133,12 @@ function swapComp() {
     let temp = target.comp1;
     target.comp1 = target.comp2;
     target.comp2 = temp;
+    updateCurrentGlyph();
+}
+
+function toggleSpace() {
+    let target = currentGlyph.getNonReverse();
+    target.hasSpace = !target.hasSpace;
     updateCurrentGlyph();
 }
 
@@ -280,6 +291,11 @@ function addOptions() {
         swapComp();
     })
     cont.appendChild(ARRANGE_BTN[8]);
+    ARRANGE_BTN[9] = createGlyphElem([GLYPH.empty]);
+    ARRANGE_BTN[9].addEventListener("click", function(){
+        toggleSpace();
+    })
+    cont.appendChild(ARRANGE_BTN[9]);
     
     cont.appendChild(document.createElement("br"));
 

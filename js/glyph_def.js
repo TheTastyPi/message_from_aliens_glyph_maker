@@ -1279,3 +1279,10 @@ new Glyph({
     comp2: GLYPH[2],
     arrangement: ARRANGE.HORIZONTAL,
 })
+
+new Glyph({
+    name: "empty",
+    comp1: GLYPH.graphic,
+    comp2: GLYPH[0],
+    arrangement: ARRANGE.SHELF,
+})
