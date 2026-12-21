@@ -84,6 +84,7 @@ function changeArrangement(arrange) {
                 && CAN_CONTAIN.includes(target.comp2.getNonReverse())) swapComp();
             break;
         case ARRANGE.SHELF:
+            if (target.comp1 !== GLYPH.graphic && target.comp2 === GLYPH.graphic) swapComp();
             if (target.comp1 !== GLYPH.graphic) {
                 currentGlyph = new Glyph({
                     comp1: GLYPH.graphic,
