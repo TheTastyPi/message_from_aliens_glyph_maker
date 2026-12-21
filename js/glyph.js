@@ -13,7 +13,8 @@ const ARRANGE = {
     DOUBLE: 4,
     TRIPLE: 5,
     QUAD: 6,
-    REVERSE: 7,
+    NONE: 7,
+    REVERSE: 8,
 }
 
 const SPACE = 0.15;
@@ -119,6 +120,9 @@ class Glyph {
                 break;
             case ARRANGE.QUAD:
                 this.calculatePositionsQuad();
+                break;
+            case ARRANGE.NONE:
+                this.calculatePositionsNone();
                 break;
         }
     }
@@ -247,6 +251,13 @@ class Glyph {
         this.width = (1 + width + space) * scale;
         this.height = (1 + height + space) * scale;
         this.positions = [[0, 0, 0, scale], [0, newX, 0, scale], [0, 0, newY, scale], [0, newX, newY, scale]];
+    }
+
+    calculatePositionsNone() {
+        let [width1, height1, width2, height2] = this.getCompDim();
+        this.width = Math.max(width1, width2);
+        this.height = Math.max(height1, height2);
+        this.positions = [[0, 0, 0, 1], [1, 0, 0, 1]];
     }
 
     drawPath(ctx, x, y, scale, points) {

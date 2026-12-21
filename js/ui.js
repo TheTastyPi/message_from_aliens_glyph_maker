@@ -10,6 +10,7 @@ const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
 const ARRANGE_BTN = [];
+const ARRANGE_MOD_BTN = [];
 
 const UNDO_HISTORY = [GLYPH.empty_glyph];
 
@@ -31,14 +32,14 @@ function updateCurrentGlyph(undo = false) {
         ARRANGE_BTN[currentGlyph.getNonReverse().arrangement].classList.add("highlight");
     }
     if (currentGlyph.arrangement === ARRANGE.REVERSE) {
-        ARRANGE_BTN[ARRANGE.REVERSE].classList.add("highlight");
+        ARRANGE_MOD_BTN[0].classList.add("highlight");
     } else {
-        ARRANGE_BTN[ARRANGE.REVERSE].classList.remove("highlight");
+        ARRANGE_MOD_BTN[0].classList.remove("highlight");
     }
     if (currentGlyph.getNonReverse().hasSpace) {
-        ARRANGE_BTN[9].classList.add("highlight");
+        ARRANGE_MOD_BTN[2].classList.add("highlight");
     } else {
-        ARRANGE_BTN[9].classList.remove("highlight");
+        ARRANGE_MOD_BTN[2].classList.remove("highlight");
     }
     if (!undo) UNDO_HISTORY.push(currentGlyph);
 }
@@ -267,8 +268,8 @@ function addOptions() {
     let cont = eid("modify_screen");
     let label = createGlyphElem([GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
     cont.appendChild(label);
-    let btn_glyphs = [GLYPH.horizontal, GLYPH.vertical, GLYPH.inside, GLYPH.graphic, GLYPH[2], GLYPH[3], GLYPH[4]]
-    for (let i = 0; i < 7; i++) {
+    let btn_glyphs = [GLYPH.horizontal, GLYPH.vertical, GLYPH.inside, GLYPH.graphic, GLYPH[2], GLYPH[3], GLYPH[4], GLYPH.false]
+    for (let i = 0; i < 8; i++) {
         ARRANGE_BTN[i] = createGlyphElem([btn_glyphs[i]]);
         ARRANGE_BTN[i].addEventListener("click", function(){
             changeArrangement(i);
@@ -280,30 +281,30 @@ function addOptions() {
 
     label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
     cont.appendChild(label);
-
-    ARRANGE_BTN[7] = createGlyphElem([GLYPH.reverse]);
-    ARRANGE_BTN[7].addEventListener("click", function(){
+    
+    ARRANGE_MOD_BTN[0] = createGlyphElem([GLYPH.reverse]);
+    ARRANGE_MOD_BTN[0].addEventListener("click", function(){
         reverseGlyph();
     })
-    cont.appendChild(ARRANGE_BTN[7]);
-    ARRANGE_BTN[8] = createGlyphElem([GLYPH.swap]);
-    ARRANGE_BTN[8].addEventListener("click", function(){
+    cont.appendChild(ARRANGE_MOD_BTN[0]);
+    ARRANGE_MOD_BTN[1] = createGlyphElem([GLYPH.swap]);
+    ARRANGE_MOD_BTN[1].addEventListener("click", function(){
         swapComp();
     })
-    cont.appendChild(ARRANGE_BTN[8]);
-    ARRANGE_BTN[9] = createGlyphElem([GLYPH.empty]);
-    ARRANGE_BTN[9].addEventListener("click", function(){
+    cont.appendChild(ARRANGE_MOD_BTN[1]);
+    ARRANGE_MOD_BTN[2] = createGlyphElem([GLYPH.empty]);
+    ARRANGE_MOD_BTN[2].addEventListener("click", function(){
         toggleSpace();
     })
-    cont.appendChild(ARRANGE_BTN[9]);
+    cont.appendChild(ARRANGE_MOD_BTN[2]);
     
     cont.appendChild(document.createElement("br"));
 
     label = createGlyphElem([GLYPH.modify, GLYPH.first, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
 
-    
     let btn;
+
     btn = createGlyphElem([GLYPH.left]);
     btn.addEventListener("click", function(){
         modComp(0, -modSize, 0, 0);
