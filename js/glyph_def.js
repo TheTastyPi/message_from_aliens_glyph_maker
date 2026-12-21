@@ -1253,3 +1253,29 @@ new Glyph({
     comp2: GLYPH.limb,
     arrangement: ARRANGE.VERTICAL,
 })
+new Glyph({
+    name: "can",
+    comp1: GLYPH.true,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "strength",
+    comp1: GLYPH.can,
+    comp2: GLYPH.size,
+    arrangement: ARRANGE.VERTICAL,
+    mod2: [0, 0, 0.6],
+})
+
+new Glyph({
+    name: "first",
+    comp1: GLYPH.from,
+    comp2: GLYPH[1],
+    arrangement: ARRANGE.HORIZONTAL,
+})
+new Glyph({
+    name: "second",
+    comp1: GLYPH.from,
+    comp2: GLYPH[2],
+    arrangement: ARRANGE.HORIZONTAL,
+})

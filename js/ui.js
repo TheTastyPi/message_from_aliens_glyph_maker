@@ -283,7 +283,7 @@ function addOptions() {
     
     cont.appendChild(document.createElement("br"));
 
-    label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH[1], GLYPH.empty_glyph]);
+    label = createGlyphElem([GLYPH.modify, GLYPH.first, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
 
     
@@ -321,7 +321,7 @@ function addOptions() {
     
     cont.appendChild(document.createElement("br"));
 
-    label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH[2], GLYPH.empty_glyph]);
+    label = createGlyphElem([GLYPH.modify, GLYPH.second, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
 
     btn = createGlyphElem([GLYPH.left]);
@@ -357,7 +357,7 @@ function addOptions() {
     
     cont.appendChild(document.createElement("br"));
 
-    label = createGlyphElem([GLYPH.modify, GLYPH.size, GLYPH.empty_glyph]);
+    label = createGlyphElem([GLYPH.modify, GLYPH.strength, GLYPH.empty_glyph]);
     cont.appendChild(label);
     
     let bigBtn = createGlyphElem([GLYPH.big]);
@@ -375,6 +375,16 @@ function addOptions() {
         smallBtn.classList.add("highlight");
     })
     cont.appendChild(smallBtn);
+    
+    cont.appendChild(document.createElement("br"));
+
+    btn = createGlyphElem([GLYPH.undo, GLYPH.modify, GLYPH.empty_glyph]);
+    btn.addEventListener("click", function(){
+        currentGlyph.mod1 = [0, 0, 1];
+        currentGlyph.mod2 = [0, 0, 1];
+        updateCurrentGlyph();
+    })
+    cont.appendChild(btn);
 }
 
 function init() {
