@@ -6,8 +6,6 @@ const main_ctx = main_canvas.getContext("2d");
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
 
-const CAN_CONTAIN = [GLYPH.true, GLYPH.space, GLYPH.sky, GLYPH.than];
-
 const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
@@ -16,6 +14,8 @@ const ARRANGE_BTN = [];
 const UNDO_HISTORY = [GLYPH.empty_glyph];
 
 const CUSTOM_GLYPH = [];
+
+var modSize = 0.1;
 
 var currentTab = 0;
 
@@ -76,13 +76,8 @@ function changeArrangement(arrange) {
     switch (arrange) {
         case ARRANGE.HORIZONTAL:
         case ARRANGE.VERTICAL:
-            if (target.comp2 === null) return;
-            break;
         case ARRANGE.CONTAIN:
-            if (!CAN_CONTAIN.includes(target.comp1.getNonReverse())
-                && !CAN_CONTAIN.includes(target.comp2.getNonReverse())) return;
-            if (!CAN_CONTAIN.includes(target.comp1.getNonReverse())
-                && CAN_CONTAIN.includes(target.comp2.getNonReverse())) swapComp();
+            if (target.comp2 === null) return;
             break;
         case ARRANGE.SHELF:
             if (target.comp1 !== GLYPH.graphic && target.comp2 === GLYPH.graphic) swapComp();
@@ -129,7 +124,6 @@ function reverseGlyph() {
 function swapComp() {
     let target = currentGlyph.getNonReverse();
     if (target.comp2 === null) return;
-    if (target.arrange === ARRANGE.CONTAIN && !CAN_CONTAIN.includes(target.comp2)) return;
     if (target.arrange === ARRANGE.SHELF) return;
     let temp = target.comp1;
     target.comp1 = target.comp2;
@@ -296,32 +290,32 @@ function addOptions() {
     let btn;
     btn = createGlyphElem([GLYPH.left]);
     btn.addEventListener("click", function(){
-        modComp(0, -0.1, 0, 0);
+        modComp(0, -modSize, 0, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.right]);
     btn.addEventListener("click", function(){
-        modComp(0, 0.1, 0, 0);
+        modComp(0, modSize, 0, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.up]);
     btn.addEventListener("click", function(){
-        modComp(0, 0, -0.1, 0);
+        modComp(0, 0, -modSize, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.down]);
     btn.addEventListener("click", function(){
-        modComp(0, 0, 0.1, 0);
+        modComp(0, 0, modSize, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.decrease]);
     btn.addEventListener("click", function(){
-        modComp(0, 0, 0, -0.1);
+        modComp(0, 0, 0, -modSize);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.increase]);
     btn.addEventListener("click", function(){
-        modComp(0, 0, 0, 0.1);
+        modComp(0, 0, 0, modSize);
     })
     cont.appendChild(btn);
     
@@ -332,34 +326,55 @@ function addOptions() {
 
     btn = createGlyphElem([GLYPH.left]);
     btn.addEventListener("click", function(){
-        modComp(1, -0.1, 0, 0);
+        modComp(1, -modSize, 0, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.right]);
     btn.addEventListener("click", function(){
-        modComp(1, 0.1, 0, 0);
+        modComp(1, modSize, 0, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.up]);
     btn.addEventListener("click", function(){
-        modComp(1, 0, -0.1, 0);
+        modComp(1, 0, -modSize, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.down]);
     btn.addEventListener("click", function(){
-        modComp(1, 0, 0.1, 0);
+        modComp(1, 0, modSize, 0);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.decrease]);
     btn.addEventListener("click", function(){
-        modComp(1, 0, 0, -0.1);
+        modComp(1, 0, 0, -modSize);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.increase]);
     btn.addEventListener("click", function(){
-        modComp(1, 0, 0, 0.1);
+        modComp(1, 0, 0, modSize);
     })
     cont.appendChild(btn);
+    
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.modify, GLYPH.size, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+    
+    let bigBtn = createGlyphElem([GLYPH.big]);
+    let smallBtn = createGlyphElem([GLYPH.small]);
+    bigBtn.classList.add("highlight");
+    bigBtn.addEventListener("click", function(){
+        modSize = 0.1;
+        bigBtn.classList.add("highlight");
+        smallBtn.classList.remove("highlight");
+    })
+    cont.appendChild(bigBtn);
+    smallBtn.addEventListener("click", function(){
+        modSize = 0.01;
+        bigBtn.classList.remove("highlight");
+        smallBtn.classList.add("highlight");
+    })
+    cont.appendChild(smallBtn);
 }
 
 function init() {

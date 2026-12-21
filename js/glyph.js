@@ -8,7 +8,7 @@ const LINE_WIDTH = 2.5;
 const ARRANGE = {
     HORIZONTAL: 0,
     VERTICAL: 1,
-    CONTAIN: 2, // only with 'than', 'place', 'true', or 'false' glyph
+    CONTAIN: 2,
     SHELF: 3, // only with 'graphic' glyph
     DOUBLE: 4,
     TRIPLE: 5,
@@ -195,11 +195,11 @@ class Glyph {
     }
 
     calculatePositionsContain() {
-        let [, , width, height] = this.getCompDim();
-        let newX2 = 0.5 - (width / 4);
-        let newY2 = 0.5 - (height / 4);
-        this.width = 1;
-        this.height = 1;
+        let [width1, height1, width2, height2] = this.getCompDim();
+        let newX2 = width1 / 2 - (width2 / 4);
+        let newY2 = height1 / 2 - (height2 / 4);
+        this.width = width1;
+        this.height = height1;
         this.positions = [[0, 0, 0, 1], [1, newX2, newY2, 0.5]];
     }
 
