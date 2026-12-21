@@ -1,0 +1,1255 @@
+const GLYPH = {};
+
+function drawPath(ctx, x, y, scale, points) {
+    let newPath = true;
+    for (let i = 0; i < points.length/2; i++) {
+        let dx = points[2*i];
+        let dy = points[2*i+1];
+        if (dx === undefined) {
+            newPath = true;
+            continue;
+        }
+        if (newPath) {
+            ctx.moveTo(x + scale*dx, y + scale*dy);
+            newPath = false;
+        } else {
+            ctx.lineTo(x + scale*dx, y + scale*dy);
+        }
+    }
+}
+
+new Glyph({
+    name: "big",
+    path: [
+        0, 1,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        1, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "positive",
+    path: [
+        0, 0.5,
+        1, 0.5,
+        ,,
+        1, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "size",
+    path: [
+        0, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        1, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "true",
+    path: [
+        1, 0,
+        0, 0,
+        0, 1,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "set",
+    path: [
+        0, 0,
+        0, 1/3,
+        1, 1/3,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "cycle",
+    path: [
+        0, 0,
+        1, 0,
+        0, 1,
+        1, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "change",
+    path: [
+        1, 1,
+        0, 0,
+        1, 0, 
+        0, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "same",
+    path: [
+        0, 0.5,
+        0.5, 0.5,
+        0.5, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "than",
+    path: [
+        0, 0,
+        1, 0,
+        ,,
+        0, 1,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "place",
+    path: [
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "sky",
+    path: [
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 0.5,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "time",
+    path: [
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 0.5,
+        null, null,
+        ,,
+        1, 0,
+        0.5, 0,
+        ,,
+        0, 1,
+        0.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "later",
+    path: [
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 0.5,
+        null, null,
+        ,,
+        1, 0,
+        0.5, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "direction",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.25, 0.25,
+        0.75, 0.25,
+        0.75, 0.75,
+        0.25, 0.75,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "left",
+    path: [
+        0.5, 0.5,
+        -0.5, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "up",
+    path: [
+        0.5, 0.5,
+        0.5, -0.5,
+        ,,
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "forward",
+    path: [
+        0.5, 0.5,
+        -0.5, -0.5,
+        ,,
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "alien",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0,
+        0.5, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "sex",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0.5,
+        0.5, -0.5,
+        ,,
+        0.25, -0.5,
+        0.75, -0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "male",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0.5,
+        0.5, -0.5,
+        ,,
+        0.25, -0.25,
+        0.5, -0.5,
+        0.75, -0.25,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "female",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0.5,
+        0.5, -0.5,
+        ,,
+        0.25, -0.75,
+        0.5, -0.5,
+        0.75, -0.75,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "gender3",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0.5,
+        0.5, -0.5,
+        ,,
+        0.25, -0.25,
+        0.25, -0.5,
+        0.75, -0.5,
+        0.75, -0.25,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "humanity",
+    path: [
+        0, 0,
+        1, 1,
+        0, 2,
+        ,,
+        1, 0,
+        0, 1,
+        1, 2,
+        ,,
+        0.25, 1.75,
+        0.25, 2.25,
+        ,,
+        0.75, 1.75,
+        0.75, 2.25,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "god",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        1, 0,
+        0, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0,
+        0.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "limb",
+    path: [
+        0, 0,
+        0, 0.5,
+        1, 0.5,
+        1, 0,
+        0.5, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "do",
+    path: [
+        0.5, 0,
+        0, 0,
+        0, 1,
+        0.5, 1,
+        0.5, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "tool",
+    path: [
+        0, 1,
+        1, 0,
+        ,,
+        0.5, 0,
+        0.5, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "weapon",
+    path: [
+        0, 1,
+        1, 0,
+        ,,
+        0.5, 0,
+        1, 0,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "head",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "brain",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+        ,,
+        1, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "mouth",
+    path: [
+        0.5, 1,
+        0, 1,
+        1, 0,
+        2, 1,
+        1.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "eye",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+        ,,
+        0, 0.5,
+        0.5, 0.5,
+        ,,
+        2, 0.5,
+        1.5, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "think",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+        ,,
+        0, 0,
+        2, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "nostril",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+        ,,
+        1, 1,
+        1, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "lung",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        null, null,
+        ,,
+        0.5, 0.5,
+        0.5, 1,
+        ,,
+        1.5, 0.5,
+        1.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "this",
+    path: [
+        0, 1,
+        0, 0,
+        1, 0,
+        ,,
+        0, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "and",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        3, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "or",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+        3, 0,
+        ,,
+        1.5, 0,
+        1.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "graphic",
+    path: [
+        0, 0,
+        0, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "surface",
+    path: [
+        0, 0,
+        0, 1,
+        1, 1,
+        1, 0,
+        null, null,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0.5, 0,
+        0.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "de",
+    path: [
+        0, 1,
+        1, 0,
+        2, 1,
+    ],
+    isBasic: true,
+    shift: [0, -0.25],
+})
+new Glyph({
+    name: "-ness",
+    path: [
+        0, 0,
+        1, 1,
+        2, 0,
+    ],
+    isBasic: true,
+    shift: [0, 0.25],
+})
+new Glyph({
+    name: "in",
+    path: [
+        0, 0,
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "to",
+    path: [
+        0, 0,
+        1, 1,
+        0, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "unsure",
+    path: [
+        1, 0,
+        0, 0,
+        0, 1,
+        1, 1,
+        ,,
+        0.5, 0.5,
+        1.5, 0.5,
+        1.5, 1.5,
+        0.5, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "object",
+    path: [
+        0, 0,
+        0, 1,
+        0.5, 1,
+        0.5, 0,
+        null, null,
+        ,,
+        0, 0.5,
+        0.5, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "game",
+    path: [
+        0, 1,
+        3, 1,
+        ,,
+        0, 2,
+        3, 2,
+        ,,
+        1, 0,
+        1, 3,
+        ,,
+        2, 0,
+        2, 3,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "ship",
+    path: [
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1,
+        null, null,
+        ,,
+        0, 0,
+        -1, -1,
+        ,,
+        1, 0,
+        2, -1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "fish",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0.5, 2,
+        0, 2.5,
+        1, 2.5,
+        0.5, 2,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "bird",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0, 0.5,
+        -0.5, 1,
+        ,,
+        1, 0.5,
+        1.5, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "fin",
+    path: [
+        0, 0,
+        1, 1,
+        0, 1,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "pig",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0, 0.5,
+        -0.5, 0.5,
+        ,,
+        0, 1.5,
+        -0.5, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "worm",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0.5, -0.5,
+        0.5, 2.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "branch",
+    path: [
+        0, 0,
+        1, 1,
+        2, 0,
+        ,,
+        1, 0,
+        1, 3,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "tiny",
+    path: [
+        0, 0,
+        0, 3,
+        1, 3,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0, 2,
+        1, 2,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "shield",
+    comp1: GLYPH.set,
+    arrangement: ARRANGE.REVERSE,
+    isBasic: true,
+})
+new Glyph({
+    name: "bump",
+    path: [
+        0, 1,
+        0, 0,
+        1, 0,
+        1, -1,
+        2, -1,
+        2, 0,
+        3, 0,
+        3, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "kelp",
+    path: [
+        1, 0,
+        0, 1,
+        2, 3,
+        1, 4,
+        ,,
+        0, 4,
+        2, 4,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "tree",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        0, 1,
+        1, 0,
+        ,,
+        0.5, 0.5,
+        0.5, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "air",
+    path: [
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 0.5,
+        null, null,
+        ,,
+        0.5, 1,
+        1, 1.5,
+        0.5, 2,
+        0, 1.5,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "dirt",
+    path: [
+        0, 0,
+        0, 1,
+        2, 1,
+        2, 0,
+        null, null,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "fire",
+    path: [
+        0, 1,
+        0.5, 0.5,
+        1, 1,
+        ,,
+        0.5, 0.5,
+        0.5, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "hot",
+    path: [
+        0, 1,
+        0.5, 0.5,
+        1, 1,
+        ,,
+        0, 0.5,
+        0.5, 0,
+        1, 0.5,
+        ,,
+        0.5, 0.5,
+        0.5, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "water",
+    path: [
+        0.5, 0,
+        0, 0.5,
+        ,,
+        0.5, 0.5,
+        0, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "ice",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0.25, 0.75,
+        0.75, 0.25,
+        ,,
+        0.25, 1.75,
+        0.75, 1.25,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "metal",
+    path: [
+        0, 0,
+        0, 1,
+        2, 1,
+        2, 0,
+        null, null,
+        ,,
+        0, 0,
+        1, -1,
+        2, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "wave",
+    path: [
+        1, 0,
+        0, 1,
+        1, 2,
+        0, 3,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "electricity",
+    path: [
+        0.5, 0,
+        1, 0.5,
+        0.5, 1,
+        0, 0.5,
+        null, null,
+        ,,
+        0.5, 0,
+        0.5, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "X",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        0, 1,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "0",
+    path: [
+        0, 0,
+        2/3, 0,
+        2/3, 1,
+        0, 1,
+        ,,
+        1/3, 0,
+        1/3, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "1",
+    path: [
+        0, 0,
+        0, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "2",
+    path: [
+        0, 0,
+        0, 1,
+        ,,
+        1/3, 0,
+        1/3, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "3",
+    path: [
+        0, 0,
+        0, 1,
+        ,,
+        1/3, 0,
+        1/3, 1,
+        ,,
+        2/3, 0,
+        2/3, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "4",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "5",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "6",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "line_radical",
+    path: [
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "2line_radical",
+    path: [
+        0, 0,
+        1, 0,
+        ,,
+        0, 1/4,
+        1, 1/4,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "3line_radical",
+    path: [
+        0, 0,
+        1, 0,
+        ,,
+        0, 1/4,
+        1, 1/4,
+        ,,
+        0, 2/4,
+        1, 2/4,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "slant_radical",
+    path: [
+        0, 0,
+        1, 1,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "empty_glyph",
+    path: [],
+})
+
+new Glyph({
+    name: "taste",
+    comp1: GLYPH.water,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "tasty",
+    comp1: GLYPH.true,
+    comp2: GLYPH.taste,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "circle",
+    comp1: GLYPH.graphic,
+    comp2: GLYPH.cycle,
+    arrangement: ARRANGE.SHELF,
+})
+new Glyph({
+    name: "pi",
+    comp1: GLYPH.circle,
+    comp2: GLYPH.size,
+    arrangement: ARRANGE.VERTICAL,
+    mod2: [0, 0, 0.8],
+})
+
+new Glyph({
+    name: "word",
+    comp1: GLYPH.graphic,
+    comp2: GLYPH.think,
+    arrangement: ARRANGE.SHELF,
+})
+new Glyph({
+    name: "variant",
+    comp1: GLYPH.true,
+    comp2: GLYPH.change,
+    arrangement: ARRANGE.CONTAIN,
+})
+
+new Glyph({
+    name: "radical",
+    comp1: GLYPH.word,
+    comp2: GLYPH[2],
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "modify",
+    comp1: GLYPH.change,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "position",
+    comp1: GLYPH.place,
+    comp2: GLYPH.object,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "horizontal",
+    comp1: GLYPH.line_radical,
+    comp2: GLYPH.direction,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "vertical",
+    comp1: GLYPH[1],
+    comp2: GLYPH.direction,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "inside",
+    comp1: GLYPH.place,
+    comp2: GLYPH.in,
+    arrangement: ARRANGE.CONTAIN,
+})
+
+new Glyph({
+    name: "false",
+    comp1: GLYPH.true,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "reverse",
+    comp1: GLYPH.false,
+    comp2: GLYPH.direction,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "swap",
+    comp1: GLYPH.change,
+    comp2: GLYPH[2],
+    arrangement: ARRANGE.HORIZONTAL,
+})
+
+new Glyph({
+    name: "undo",
+    comp1: GLYPH.limb,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "erase",
+    comp1: GLYPH.word,
+    comp2: GLYPH.undo,
+    arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "imitate",
+    comp1: GLYPH.same,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "from",
+    comp1: GLYPH.to,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "template",
+    comp1: GLYPH.imitate,
+    comp2: GLYPH.from,
+    arrangement: ARRANGE.HORIZONTAL,
+})
+
+new Glyph({
+    name: "right",
+    comp1: GLYPH.left,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "down",
+    comp1: GLYPH.up,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "small",
+    comp1: GLYPH.big,
+    arrangement: ARRANGE.REVERSE,
+})
+new Glyph({
+    name: "increase",
+    comp1: GLYPH.big,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "decrease",
+    comp1: GLYPH.small,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})

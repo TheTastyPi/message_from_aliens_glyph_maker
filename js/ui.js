@@ -1,0 +1,369 @@
+function eid(id) {return document.getElementById(id);}
+
+const main_canvas = eid("main_canvas");
+const main_ctx = main_canvas.getContext("2d");
+
+const GLYPH_SIZE = 64;
+const GLYPH_PADDING = 7;
+
+const CAN_CONTAIN = [GLYPH.true, GLYPH.space, GLYPH.sky, GLYPH.than];
+
+const TAB_BTN = [];
+const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
+
+const ARRANGE_BTN = [];
+
+const UNDO_HISTORY = [GLYPH.empty_glyph];
+
+const CUSTOM_GLYPH = [];
+
+var currentTab = 0;
+
+var currentGlyph = GLYPH.empty_glyph;
+
+function updateCurrentGlyph(undo = false) {
+    main_ctx.clearRect(0, 0, main_canvas.width, main_canvas.height);
+    currentGlyph.calculatePositions();
+    currentGlyph.draw(main_ctx, 10, 10, 256);
+
+    for (let i in ARRANGE_BTN) ARRANGE_BTN[i].classList.remove("highlight");
+    if (currentGlyph.getNonReverse().arrangement !== null) {
+        ARRANGE_BTN[currentGlyph.getNonReverse().arrangement].classList.add("highlight");
+    }
+    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
+        ARRANGE_BTN[ARRANGE.REVERSE].classList.add("highlight");
+    } else {
+        ARRANGE_BTN[ARRANGE.REVERSE].classList.remove("highlight");
+    }
+    if (!undo) UNDO_HISTORY.push(currentGlyph);
+}
+
+function addGlyph(glyph) {
+    if (currentGlyph === GLYPH.empty_glyph) {
+        currentGlyph = glyph;
+    } else if (currentGlyph === glyph) {
+        currentGlyph = new Glyph({
+            comp1: currentGlyph,
+            arrangement: ARRANGE.DOUBLE
+        });
+    } else if (currentGlyph.comp1 === glyph && currentGlyph.comp2 === null) {
+        let nextArrange;
+        switch (currentGlyph.arrangement) {
+            case ARRANGE.DOUBLE:
+                nextArrange = ARRANGE.TRIPLE;
+                break;
+            case ARRANGE.TRIPLE:
+                nextArrange = ARRANGE.QUAD;
+                break;
+            case ARRANGE.QUAD:
+                nextArrange = ARRANGE.QUAD;
+                break;
+        }
+        changeArrangement(nextArrange)
+    } else {
+        currentGlyph = new Glyph({
+            comp1: currentGlyph,
+            comp2: glyph,
+            arrangement: ARRANGE.HORIZONTAL
+        });
+    }
+    updateCurrentGlyph();
+}
+
+function changeArrangement(arrange) {
+    let target = currentGlyph.getNonReverse();
+    switch (arrange) {
+        case ARRANGE.HORIZONTAL:
+        case ARRANGE.VERTICAL:
+            if (target.comp2 === null) return;
+            break;
+        case ARRANGE.CONTAIN:
+            if (!CAN_CONTAIN.includes(target.comp1.getNonReverse())
+                && !CAN_CONTAIN.includes(target.comp2.getNonReverse())) return;
+            if (!CAN_CONTAIN.includes(target.comp1.getNonReverse())
+                && CAN_CONTAIN.includes(target.comp2.getNonReverse())) swapComp();
+            break;
+        case ARRANGE.SHELF:
+            if (target.comp1 !== GLYPH.graphic) {
+                currentGlyph = new Glyph({
+                    comp1: GLYPH.graphic,
+                    comp2: currentGlyph,
+                    arrangement: arrange
+                })
+                updateCurrentGlyph();
+                return
+            };
+            break;
+        case ARRANGE.DOUBLE:
+        case ARRANGE.TRIPLE:
+        case ARRANGE.QUAD:
+            if (target.comp2 !== null) {
+                currentGlyph = new Glyph({
+                    comp1: currentGlyph,
+                    arrangement: arrange
+                })
+                updateCurrentGlyph();
+                return;
+            };
+            break;
+    }
+    target.arrangement = arrange;
+    updateCurrentGlyph();
+}
+
+function reverseGlyph() {
+    if (currentGlyph === GLYPH.empty_glyph) return;
+    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
+        currentGlyph = currentGlyph.comp1;
+    } else {
+        currentGlyph = new Glyph({
+            comp1: currentGlyph,
+            arrangement: ARRANGE.REVERSE
+        })
+    }
+    updateCurrentGlyph();
+}
+
+function swapComp() {
+    let target = currentGlyph.getNonReverse();
+    if (target.comp2 === null) return;
+    if (target.arrange === ARRANGE.CONTAIN && !CAN_CONTAIN.includes(target.comp2)) return;
+    if (target.arrange === ARRANGE.SHELF) return;
+    let temp = target.comp1;
+    target.comp1 = target.comp2;
+    target.comp2 = temp;
+    updateCurrentGlyph();
+}
+
+function modComp(num, x, y, s) {
+    let newGlyph = currentGlyph.copy();
+    let target = newGlyph.mod1;
+    if (num === 1) target = newGlyph.mod2;
+    target[0] += x;
+    target[1] += y;
+    target[2] += s;
+    currentGlyph = newGlyph;
+    updateCurrentGlyph();
+}
+
+function undo() {
+    if (UNDO_HISTORY.length === 1) return;
+    UNDO_HISTORY.pop();
+    currentGlyph = UNDO_HISTORY[UNDO_HISTORY.length - 1];
+    updateCurrentGlyph(true);
+}
+
+function clear() {
+    currentGlyph = GLYPH.empty_glyph;
+    updateCurrentGlyph();
+}
+
+function updateCustomGlyphs() {
+    let cont = eid("custom_screen");
+    let elems = [];
+    for (let i in CUSTOM_GLYPH) {
+        let elem = createGlyphElem([CUSTOM_GLYPH[i]]);
+        elem.addEventListener("click", function() {
+            addGlyph(CUSTOM_GLYPH[i]);
+        })
+        elems.push(elem);
+    }
+    cont.replaceChildren(...elems);
+}
+
+function addCustom() {
+    CUSTOM_GLYPH.push(currentGlyph);
+    updateCustomGlyphs()
+}
+
+function switchTab(tab) {
+    TAB_BTN[currentTab].classList.remove("highlight");
+    TAB_BTN[tab].classList.add("highlight");
+    eid(TAB_ID[currentTab]).classList.add("hidden");
+    eid(TAB_ID[tab]).classList.remove("hidden");
+    currentTab = tab;
+}
+
+function createGlyphElem(glyphs) {
+    let elem = document.createElement("canvas");
+    elem.width = glyphs.length * GLYPH_SIZE;
+    elem.height = GLYPH_SIZE;
+    let ctx = elem.getContext("2d");
+    for (let i in glyphs) {
+        glyphs[i].draw(
+            ctx, 
+            GLYPH_PADDING + i * GLYPH_SIZE, 
+            GLYPH_PADDING, 
+            GLYPH_SIZE - GLYPH_PADDING * 2
+        );
+    }
+    return elem;
+}
+
+function listRadicals() {
+    for (let i in RADICALS) {
+        let elem = createGlyphElem([RADICALS[i]]);
+        elem.addEventListener("click", function() {
+            addGlyph(RADICALS[i]);
+        })
+        let list = eid("radical_screen");
+        list.appendChild(elem);
+    }
+}
+
+function writeTitle() {
+    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.word, GLYPH.variant, GLYPH.tool])
+    eid("top_bar_left").appendChild(elem);
+}
+
+function fillTopBar() {
+    let cont = eid("top_bar_right");
+    TAB_BTN[0] = createGlyphElem([GLYPH.radical]);
+    TAB_BTN[0].addEventListener("click", function(){
+        switchTab(0);
+    })
+    TAB_BTN[0].classList.add("highlight");
+    cont.appendChild(TAB_BTN[0]);
+    TAB_BTN[1] = createGlyphElem([GLYPH.variant]);
+    TAB_BTN[1].addEventListener("click", function(){
+        switchTab(1);
+    })
+    cont.appendChild(TAB_BTN[1]);
+    TAB_BTN[2] = createGlyphElem([GLYPH.modify]);
+    TAB_BTN[2].addEventListener("click", function(){
+        switchTab(2);
+    })
+    cont.appendChild(TAB_BTN[2]);
+
+    let temp = createGlyphElem([GLYPH.empty_glyph]);
+    cont.appendChild(temp);
+
+    temp = createGlyphElem([GLYPH.undo]);
+    temp.addEventListener("click", function(){
+        undo();
+    })
+    cont.appendChild(temp);
+    temp = createGlyphElem([GLYPH.erase]);
+    temp.addEventListener("click", function(){
+        clear();
+    })
+    cont.appendChild(temp);
+    temp = createGlyphElem([GLYPH.template]);
+    temp.addEventListener("click", function(){
+        addCustom();
+    })
+    cont.appendChild(temp);
+}
+
+function addOptions() {
+    let cont = eid("modify_screen");
+    let label = createGlyphElem([GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+    let btn_glyphs = [GLYPH.horizontal, GLYPH.vertical, GLYPH.inside, GLYPH.graphic, GLYPH[2], GLYPH[3], GLYPH[4]]
+    for (let i = 0; i < 7; i++) {
+        ARRANGE_BTN[i] = createGlyphElem([btn_glyphs[i]]);
+        ARRANGE_BTN[i].addEventListener("click", function(){
+            changeArrangement(i);
+        })
+        cont.appendChild(ARRANGE_BTN[i]);
+    }
+
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
+    ARRANGE_BTN[7] = createGlyphElem([GLYPH.reverse]);
+    ARRANGE_BTN[7].addEventListener("click", function(){
+        reverseGlyph();
+    })
+    cont.appendChild(ARRANGE_BTN[7]);
+    ARRANGE_BTN[8] = createGlyphElem([GLYPH.swap]);
+    ARRANGE_BTN[8].addEventListener("click", function(){
+        swapComp();
+    })
+    cont.appendChild(ARRANGE_BTN[8]);
+    
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH[1], GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
+    
+    let btn;
+    btn = createGlyphElem([GLYPH.left]);
+    btn.addEventListener("click", function(){
+        modComp(0, -0.1, 0, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.right]);
+    btn.addEventListener("click", function(){
+        modComp(0, 0.1, 0, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.up]);
+    btn.addEventListener("click", function(){
+        modComp(0, 0, -0.1, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.down]);
+    btn.addEventListener("click", function(){
+        modComp(0, 0, 0.1, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.decrease]);
+    btn.addEventListener("click", function(){
+        modComp(0, 0, 0, -0.1);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.increase]);
+    btn.addEventListener("click", function(){
+        modComp(0, 0, 0, 0.1);
+    })
+    cont.appendChild(btn);
+    
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH[2], GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
+    btn = createGlyphElem([GLYPH.left]);
+    btn.addEventListener("click", function(){
+        modComp(1, -0.1, 0, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.right]);
+    btn.addEventListener("click", function(){
+        modComp(1, 0.1, 0, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.up]);
+    btn.addEventListener("click", function(){
+        modComp(1, 0, -0.1, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.down]);
+    btn.addEventListener("click", function(){
+        modComp(1, 0, 0.1, 0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.decrease]);
+    btn.addEventListener("click", function(){
+        modComp(1, 0, 0, -0.1);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.increase]);
+    btn.addEventListener("click", function(){
+        modComp(1, 0, 0, 0.1);
+    })
+    cont.appendChild(btn);
+}
+
+function init() {
+    listRadicals();
+    writeTitle();
+    fillTopBar();
+    addOptions()
+}
+
+init();
