@@ -11,7 +11,7 @@ const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
 const ARRANGE_BTN = [];
-const ARRANGE_MOD_BTN = [];
+const ARRANGE_MOD_BTN = {};
 const PAGE_BTN = [];
 const COLOR_INPUT = [];
 
@@ -29,25 +29,17 @@ var currentGlyph = GLYPH.empty_glyph;
 
 function updateCurrentGlyph(undo = false) {
     MAIN_CTX.clearRect(0, 0, MAIN_CANVAS.width, MAIN_CANVAS.height);
-    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
-        currentGlyph.comp1.calculatePositions();
-    }
     currentGlyph.calculatePositions();
     currentGlyph.draw(MAIN_CTX, 10, 10, 256);
 
     for (let i in ARRANGE_BTN) ARRANGE_BTN[i].classList.remove("highlight");
-    if (currentGlyph.getNonReverse().arrangement !== null) {
-        ARRANGE_BTN[currentGlyph.getNonReverse().arrangement].classList.add("highlight");
+    if (currentGlyph.arrangement !== null) {
+        ARRANGE_BTN[currentGlyph.arrangement].classList.add("highlight");
     }
-    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
-        ARRANGE_MOD_BTN[0].classList.add("highlight");
+    if (currentGlyph.hasSpace) {
+        ARRANGE_MOD_BTN.space.classList.add("highlight");
     } else {
-        ARRANGE_MOD_BTN[0].classList.remove("highlight");
-    }
-    if (currentGlyph.getNonReverse().hasSpace) {
-        ARRANGE_MOD_BTN[2].classList.add("highlight");
-    } else {
-        ARRANGE_MOD_BTN[2].classList.remove("highlight");
+        ARRANGE_MOD_BTN.space.classList.remove("highlight");
     }
     if (!undo) UNDO_HISTORY.push(currentGlyph);
 }
@@ -85,89 +77,93 @@ function addGlyph(glyph) {
 }
 
 function changeArrangement(arrange) {
+    if (currentGlyph === GLYPH.empty_glyph) return;
     let newGlyph = currentGlyph.copy();
-    let target = newGlyph.getNonReverse();
-    if (target === GLYPH.empty_glyph) return;
     switch (arrange) {
         case ARRANGE.HORIZONTAL:
         case ARRANGE.VERTICAL:
         case ARRANGE.CONTAIN:
         case ARRANGE.NONE:
-            if (target.comp2 === null) return;
+            if (newGlyph.comp1 === null) return;
+            if (newGlyph.comp2 === null) {
+                newGlyph = new Glyph({
+                    comp1: currentGlyph.comp1,
+                    comp2: currentGlyph.comp1,
+                })
+            };
             break;
         case ARRANGE.SHELF:
-            if (target.comp1 !== GLYPH.graphic && target.comp2 === GLYPH.graphic) swapComp();
-            if (target.comp1 !== GLYPH.graphic) {
-                currentGlyph = new Glyph({
+            if (newGlyph.comp1 !== GLYPH.graphic && newGlyph.comp2 === GLYPH.graphic) swapComp();
+            if (newGlyph.comp1 !== GLYPH.graphic) {
+                newGlyph = new Glyph({
                     comp1: GLYPH.graphic,
-                    comp2: currentGlyph,
-                    arrangement: arrange
+                    comp2: newGlyph,
                 })
-                updateCurrentGlyph();
-                return
             };
             break;
         case ARRANGE.DOUBLE:
         case ARRANGE.TRIPLE:
         case ARRANGE.QUAD:
-            if (target.comp2 !== null) {
-                currentGlyph = new Glyph({
-                    comp1: currentGlyph,
-                    arrangement: arrange
+            if (newGlyph.comp2 !== null && newGlyph.comp1 === newGlyph.comp2) {
+                newGlyph = new Glyph({
+                    comp1: newGlyph.comp1,
                 })
-                updateCurrentGlyph();
-                return;
+            } else if (newGlyph.comp2 !== null || newGlyph.comp1 === null) {
+                newGlyph = new Glyph({
+                    comp1: newGlyph,
+                })
             };
             break;
     }
-    target.arrangement = arrange;
+    newGlyph.arrangement = arrange;
     currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
-function reverseGlyph() {
+function reflectGlyph() {
     if (currentGlyph === GLYPH.empty_glyph) return;
-    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
-        currentGlyph = currentGlyph.comp1;
-    } else {
-        currentGlyph = new Glyph({
-            comp1: currentGlyph,
-            arrangement: ARRANGE.REVERSE
-        })
-    }
+    currentGlyph = currentGlyph.copy();
+    currentGlyph.reflect = !currentGlyph.reflect;
+    updateCurrentGlyph();
+}
+
+function rotateGlyph(rotation) {
+    if (currentGlyph === GLYPH.empty_glyph) return;
+    currentGlyph = currentGlyph.copy();
+    currentGlyph.rotation += rotation;
+    if (currentGlyph.rotation < 0) currentGlyph.rotation += 4;
+    if (currentGlyph.rotation > 3) currentGlyph.rotation -= 4;
     updateCurrentGlyph();
 }
 
 function swapComp() {
     let newGlyph = currentGlyph.copy();
-    let target = newGlyph.getNonReverse();
-    if (target.comp2 === null) return;
-    if (target.arrange === ARRANGE.SHELF) return;
-    let temp = target.comp1;
-    target.comp1 = target.comp2;
-    target.comp2 = temp;
+    if (newGlyph.comp2 === null) return;
+    if (newGlyph.arrange === ARRANGE.SHELF) return;
+    let temp = newGlyph.comp1;
+    newGlyph.comp1 = newGlyph.comp2;
+    newGlyph.comp2 = temp;
     currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
 function toggleSpace() {
     let newGlyph = currentGlyph.copy();
-    let target = newGlyph.getNonReverse();
-    target.hasSpace = !target.hasSpace;
+    newGlyph.hasSpace = !newGlyph.hasSpace;
     currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
 function modComp(num, x, y, s) {
-    if (currentGlyph.getNonReverse().comp2 === null) return;
+    if (currentGlyph.comp2 === null) return;
     let newGlyph = currentGlyph.copy();
-    if (newGlyph.arrangement === ARRANGE.REVERSE) {
-        num = 1 - num;
-        x *= -1;
-        y *= -1;
+    function rot() {
+        [x, y] = [y, -x];
     }
-    let target = newGlyph.getNonReverse().mod1;
-    if (num === 1) target = newGlyph.getNonReverse().mod2;
+    for (let i = 0; i < newGlyph.rotation; i++) rot();
+    if (newGlyph.reflect) x = -x;
+    let target = newGlyph.mod1;
+    if (num === 1) target = newGlyph.mod2;
     target[0] += x;
     target[1] += y;
     target[2] += s;
@@ -176,10 +172,10 @@ function modComp(num, x, y, s) {
 }
 
 function resetMod() {
-    if (currentGlyph.getNonReverse().comp2 === null) return;
+    if (currentGlyph.comp2 === null) return;
     let newGlyph = currentGlyph.copy();
-    newGlyph.getNonReverse().mod1 = [0, 0, 1];
-    newGlyph.getNonReverse().mod2 = [0, 0, 1];
+    newGlyph.mod1 = [0, 0, 1];
+    newGlyph.mod2 = [0, 0, 1];
     currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
@@ -368,21 +364,31 @@ function addOptions() {
     label = createGlyphElem([GLYPH.modify, GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
     cont.appendChild(label);
     
-    ARRANGE_MOD_BTN[0] = createGlyphElem([GLYPH.reverse]);
-    ARRANGE_MOD_BTN[0].addEventListener("click", function(){
-        reverseGlyph();
+    ARRANGE_MOD_BTN.reflect = createGlyphElem([GLYPH.reflect]);
+    ARRANGE_MOD_BTN.reflect.addEventListener("click", function(){
+        reflectGlyph();
     })
-    cont.appendChild(ARRANGE_MOD_BTN[0]);
-    ARRANGE_MOD_BTN[1] = createGlyphElem([GLYPH.swap]);
-    ARRANGE_MOD_BTN[1].addEventListener("click", function(){
+    cont.appendChild(ARRANGE_MOD_BTN.reflect);
+    ARRANGE_MOD_BTN.rotateCCW = createGlyphElem([GLYPH.ccw]);
+    ARRANGE_MOD_BTN.rotateCCW.addEventListener("click", function(){
+        rotateGlyph(-1);
+    })
+    cont.appendChild(ARRANGE_MOD_BTN.rotateCCW);
+    ARRANGE_MOD_BTN.rotateCW = createGlyphElem([GLYPH.cw]);
+    ARRANGE_MOD_BTN.rotateCW.addEventListener("click", function(){
+        rotateGlyph(1);
+    })
+    cont.appendChild(ARRANGE_MOD_BTN.rotateCW);
+    ARRANGE_MOD_BTN.swap = createGlyphElem([GLYPH.swap]);
+    ARRANGE_MOD_BTN.swap.addEventListener("click", function(){
         swapComp();
     })
-    cont.appendChild(ARRANGE_MOD_BTN[1]);
-    ARRANGE_MOD_BTN[2] = createGlyphElem([GLYPH.empty]);
-    ARRANGE_MOD_BTN[2].addEventListener("click", function(){
+    cont.appendChild(ARRANGE_MOD_BTN.swap);
+    ARRANGE_MOD_BTN.space = createGlyphElem([GLYPH.empty]);
+    ARRANGE_MOD_BTN.space.addEventListener("click", function(){
         toggleSpace();
     })
-    cont.appendChild(ARRANGE_MOD_BTN[2]);
+    cont.appendChild(ARRANGE_MOD_BTN.space);
     
     cont.appendChild(document.createElement("br"));
 

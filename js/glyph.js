@@ -14,7 +14,6 @@ const ARRANGE = {
     TRIPLE: 5,
     QUAD: 6,
     NONE: 7,
-    REVERSE: 8,
 }
 
 const SPACE = 0.15;
@@ -27,12 +26,14 @@ const RADICALS = [];
 // comp2 null only => only one component glyph
 class Glyph {
     constructor({comp1 = null, comp2 = null, arrangement = null, hasSpace = true, name = null, isBasic = false,
-        shift = [0, 0], mod1 = [0, 0, 1], mod2 = [0, 0, 1], path = null}) {
+        reflect = false, rotation = 0, shift = [0, 0], mod1 = [0, 0, 1], mod2 = [0, 0, 1], path = null}) {
         this.comp1 = comp1;
         this.comp2 = comp2;
         this.arrangement = arrangement;
         this.hasSpace = hasSpace;
         this.isBasic = isBasic;
+        this.reflect = reflect;
+        this.rotation = rotation;
         this.shift = shift;
         this.mod1 = mod1;
         this.mod2 = mod2;
@@ -80,30 +81,16 @@ class Glyph {
         ];
     }
 
-    getNonReverse() {
-        if (this.arrangement === ARRANGE.REVERSE) {
-            return this.comp1;
-        } else {
-            return this;
-        }
-    }
-
     copy() {
         let newGlyph = new Glyph(this);
         newGlyph.mod1 = [...this.mod1];
         newGlyph.mod2 = [...this.mod2];
-        if (this.arrangement === ARRANGE.REVERSE) {
-            newGlyph.comp1 = this.comp1.copy();
-        }
         return newGlyph;
     }
 
     calculatePositions() {
         if (this.arrangement === null) return;
         switch (this.arrangement) {
-            case ARRANGE.REVERSE:
-                this.calculatePositionsReverse()
-                break;
             case ARRANGE.HORIZONTAL:
                 this.calculatePositionsHorizontal();
                 break;
@@ -173,11 +160,6 @@ class Glyph {
         }
         this.width = (maxX - minX) * scale;
         this.height = (maxY - minY) * scale;
-    }
-
-    calculatePositionsReverse() {
-        let [width, height, , ] = this.getCompDim();
-        this.positions = [[0, width, height, -1]];
     }
 
     calculatePositionsHorizontal() {
@@ -290,7 +272,41 @@ class Glyph {
         this.positions = [[0, newX1, newY1, 1], [1, newX2, newY2, 1]];
     }
 
-    drawPath(ctx, x, y, scale, points) {
+    transformPoint(x, y, reflect, rotation) {
+        for (let i = 0; i < rotation; i++) {
+            [x, y] = [y, (i % 2 === 0 ? this.width : this.height)-x];
+        }
+        if (reflect) {
+            x = (rotation % 2 === 0 ? this.width : this.height)-x;
+        }
+        return [x, y];
+    }
+
+    transformPosition(position, reflect, rotation) {
+        let [num, x, y, s] = position;
+        let width, height;
+        if (num === 0) {
+            width = this.comp1.width;
+            height = this.comp1.height;
+        } else {
+            width = this.comp2.width;
+            height = this.comp2.height;
+        }
+        for (let i = 0; i < rotation; i++) {
+            [x, y] = [y, (i % 2 === 0 ? this.width : this.height)-x];
+        }
+        let right = [2, 3].includes(rotation);
+        let down = [1, 2].includes(rotation);
+        if (reflect) {
+            x = (rotation % 2 === 0 ? this.width : this.height)-x;
+            right = !right;
+        }
+        if (right) x -= (rotation % 2 === 0 ? width : height) * s;
+        if (down) y -= (rotation % 2 === 1 ? width : height) * s;
+        return [x, y];
+    }
+
+    drawPath(ctx, x, y, scale, reflect, rotation, points) {
         let newPath = true;
         for (let i = 0; i < points.length/2; i++) {
             let dx = points[2*i];
@@ -303,6 +319,7 @@ class Glyph {
                 ctx.closePath();
                 continue;
             }
+            [dx, dy] = this.transformPoint(dx, dy, reflect, rotation);
             if (newPath) {
                 ctx.moveTo(x + scale*dx, y + scale*dy);
                 newPath = false;
@@ -312,27 +329,39 @@ class Glyph {
         }
     }
 
-    draw(ctx, x, y, scale, root=true) {
+    draw(ctx, x, y, scale, root=true, reflect=false, rotation=0) {
         ctx.strokeStyle = colors.line;
         ctx.lineWidth = LINE_WIDTH;
         ctx.lineJoin = "round";
+        reflect ^= this.reflect;
+        rotation += this.rotation;
+        rotation %= 4;
+        let width, height;
+        if (rotation % 2 === 0) {
+            width = this.width;
+            height = this.height;
+        } else {
+            width = this.height;
+            height = this.width;
+        }
         if (root) {
-            x += ((1 - this.width) / 2 + this.shift[0]) * scale;
-            y += ((1 - this.height) / 2 + this.shift[1]) * scale;
+            x += ((1 - width) / 2 + this.shift[0]) * scale;
+            y += ((1 - height) / 2 + this.shift[1]) * scale;
             ctx.beginPath();
         }
         if (this.path !== null) {
-            this.drawPath(ctx, x, y, scale, this.path);
+            this.drawPath(ctx, x, y, scale, reflect, rotation, this.path);
         } else {
             for (let i in this.positions) {
                 let [comp_num, dx, dy, ds] = this.positions[i];
+                [dx, dy] = this.transformPosition(this.positions[i], reflect, rotation);
                 let comp;
                 if (comp_num === 0) {
                     comp = this.comp1;
                 } else {
                     comp = this.comp2;
                 }
-                comp.draw(ctx, x + (dx * scale), y + (dy * scale), ds * scale, false);
+                comp.draw(ctx, x + (dx * scale), y + (dy * scale), ds * scale, false, reflect, rotation);
             }
         }
         if (root) ctx.stroke();

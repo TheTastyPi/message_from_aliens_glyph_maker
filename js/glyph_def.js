@@ -142,6 +142,13 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "path",
+    comp1: GLYPH.place,
+    comp2: GLYPH.place,
+    arrangement: ARRANGE.VERTICAL,
+    isBasic: true,
+})
+new Glyph({
     name: "sky",
     path: [
         0.5, 0,
@@ -829,9 +836,9 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    ...GLYPH.set,
     name: "shield",
-    comp1: GLYPH.set,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
     isBasic: true,
 })
 new Glyph({
@@ -1250,15 +1257,44 @@ new Glyph({
 })
 
 new Glyph({
+    ...GLYPH.true,
     name: "false",
-    comp1: GLYPH.true,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
 })
 new Glyph({
-    name: "reverse",
-    comp1: GLYPH.false,
-    comp2: GLYPH.direction,
+    name: "light",
+    comp1: GLYPH.sky,
+    comp2: GLYPH[1],
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    ...GLYPH.limb,
+    name: "undo",
+    rotation: 2,
+})
+new Glyph({
+    name: "reflect",
+    comp1: GLYPH.light,
+    comp2: GLYPH.undo,
     arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "stream",
+    comp1: GLYPH.water,
+    comp2: GLYPH.path,
+    arrangement: ARRANGE.HORIZONTAL,
+})
+new Glyph({
+    name: "ccw",
+    comp1: GLYPH.true,
+    comp2: GLYPH.stream,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "cw",
+    comp1: GLYPH.false,
+    comp2: GLYPH.stream,
+    arrangement: ARRANGE.CONTAIN,
 })
 new Glyph({
     name: "swap",
@@ -1267,11 +1303,6 @@ new Glyph({
     arrangement: ARRANGE.HORIZONTAL,
 })
 
-new Glyph({
-    name: "undo",
-    comp1: GLYPH.limb,
-    arrangement: ARRANGE.REVERSE,
-})
 new Glyph({
     name: "erase",
     comp1: GLYPH.word,
@@ -1286,9 +1317,9 @@ new Glyph({
     arrangement: ARRANGE.VERTICAL,
 })
 new Glyph({
+    ...GLYPH.to,
     name: "from",
-    comp1: GLYPH.to,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
 })
 new Glyph({
     name: "template",
@@ -1298,19 +1329,19 @@ new Glyph({
 })
 
 new Glyph({
+    ...GLYPH.left,
     name: "right",
-    comp1: GLYPH.left,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
 })
 new Glyph({
+    ...GLYPH.up,
     name: "down",
-    comp1: GLYPH.up,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
 })
 new Glyph({
+    ...GLYPH.big,
     name: "small",
-    comp1: GLYPH.big,
-    arrangement: ARRANGE.REVERSE,
+    rotation: 2,
 })
 new Glyph({
     name: "increase",
