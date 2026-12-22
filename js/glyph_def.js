@@ -76,6 +76,19 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "combine",
+    path: [
+        0, 0,
+        0.5, 0,
+        0.5, 1,
+        0, 1,
+        ,,
+        0.5, 0.5,
+        1, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
     name: "cycle",
     path: [
         0, 0,
