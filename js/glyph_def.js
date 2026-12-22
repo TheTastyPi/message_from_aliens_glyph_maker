@@ -932,6 +932,22 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "temperate",
+    path: [
+        0, 1,
+        0.5, 0.5,
+        1, 1,
+        ,,
+        0, -0.5,
+        0.5, 0,
+        1, -0.5,
+        ,,
+        0.5, 0.5,
+        0.5, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
     name: "water",
     path: [
         0.5, 0,
@@ -1340,4 +1356,24 @@ new Glyph({
     comp1: GLYPH.graphic,
     comp2: GLYPH[0],
     arrangement: ARRANGE.SHELF,
+})
+
+new Glyph({
+    name: "color",
+    comp1: GLYPH.de,
+    comp2: GLYPH.surface,
+    arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "prev_word",
+    comp1: GLYPH.left,
+    comp2: GLYPH.word,
+    arrangement: ARRANGE.HORIZONTAL,
+})
+new Glyph({
+    name: "next_word",
+    comp1: GLYPH.right,
+    comp2: GLYPH.word,
+    arrangement: ARRANGE.HORIZONTAL,
 })
