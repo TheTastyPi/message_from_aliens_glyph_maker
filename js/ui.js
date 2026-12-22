@@ -7,6 +7,10 @@ const GLYPH_ELEM = [];
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
 
+const PAGE_WIDTH = Math.floor(window.innerWidth / 2 / GLYPH_SIZE);
+const PAGE_HEIGHT = Math.floor(window.innerHeight * 0.9 / GLYPH_SIZE);
+const PAGE_MAX_GLYPH = PAGE_WIDTH * PAGE_HEIGHT;
+
 const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
@@ -273,12 +277,21 @@ function createGlyphElem(glyphs) {
 }
 
 function listRadicals() {
-    for (let i in RADICALS) {
+    for (let i = 0; i < RADICALS.length; i++) {
         let elem = createGlyphElem([RADICALS[i]]);
         elem.addEventListener("click", function() {
             addGlyph(RADICALS[i]);
         })
-        let list = eid("radical_screen0");
+        let page = Math.floor(i / PAGE_MAX_GLYPH);
+        if (i !== 0 && Math.floor(i / PAGE_MAX_GLYPH) === i / PAGE_MAX_GLYPH) {
+            let newPage = document.createElement("div");
+            newPage.id = "radical_screen" + page;
+            newPage.classList.add("main_screen_right");
+            newPage.classList.add("hidden");
+            eid("main_screen").appendChild(newPage);
+            MAX_PAGE[0]++;
+        }
+        let list = eid("radical_screen" + page);
         list.appendChild(elem);
     }
 }
@@ -330,20 +343,18 @@ function fillTopBar() {
     cont.appendChild(temp);
 
     PAGE_BTN[0] = createGlyphElem([GLYPH.empty_glyph]);
-    PAGE_BTN[0].classList.add("hidden");
     cont.appendChild(PAGE_BTN[0]);
     PAGE_BTN[1] = createGlyphElem([GLYPH.prev_word]);
-    PAGE_BTN[1].classList.add("hidden");
     PAGE_BTN[1].addEventListener("click", function(){
         changePage(-1);
     })
     cont.appendChild(PAGE_BTN[1]);
     PAGE_BTN[2] = createGlyphElem([GLYPH.next_word]);
-    PAGE_BTN[2].classList.add("hidden");
     PAGE_BTN[2].addEventListener("click", function(){
         changePage(1);
     })
     cont.appendChild(PAGE_BTN[2]);
+    updatePageBtn();
 }
 
 function addOptions() {

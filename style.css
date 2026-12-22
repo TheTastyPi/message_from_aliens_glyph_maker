@@ -20,13 +20,13 @@ body {
     height: 100vh;
 }
 
-.top_bar {
+#top_bar {
     border-bottom: 1.5px solid var(--line_color);
     flex: 1;
     display: flex;
 }
 
-.main_screen {
+#main_screen {
     border-top: 1.5px solid var(--line_color);
     flex: 9;
     display: flex;

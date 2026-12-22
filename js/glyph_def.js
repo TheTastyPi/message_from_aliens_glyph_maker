@@ -31,6 +31,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "small",
+    ...GLYPH.big,
+    rotation: 2,
+})
+new Glyph({
     name: "positive",
     path: [
         0, 0.5,
@@ -40,6 +45,11 @@ new Glyph({
         1, 1,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "negative",
+    ...GLYPH.positive,
+    rotation: 2,
 })
 new Glyph({
     name: "size",
@@ -66,6 +76,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "false",
+    ...GLYPH.true,
+    rotation: 2,
+})
+new Glyph({
     name: "set",
     path: [
         0, 0,
@@ -89,6 +104,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "split",
+    ...GLYPH.combine,
+    rotation: 2,
+})
+new Glyph({
     name: "cycle",
     path: [
         0, 0,
@@ -110,6 +130,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "static",
+    ...GLYPH.change,
+    rotation: 2,
+})
+new Glyph({
     name: "same",
     path: [
         0, 0.5,
@@ -118,6 +143,11 @@ new Glyph({
         1, 0,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "different",
+    ...GLYPH.same,
+    reflect: true,
 })
 new Glyph({
     name: "than",
@@ -191,6 +221,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "earlier",
+    ...GLYPH.later,
+    rotation: 2,
+})
+new Glyph({
     name: "direction",
     path: [
         0.5, 0,
@@ -222,6 +257,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "right",
+    ...GLYPH.left,
+    rotation: 2,
+})
+new Glyph({
     name: "up",
     path: [
         0.5, 0.5,
@@ -234,6 +274,11 @@ new Glyph({
         null, null,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "down",
+    ...GLYPH.up,
+    rotation: 2,
 })
 new Glyph({
     name: "forward",
@@ -265,6 +310,11 @@ new Glyph({
         0.5, 0.5,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "alien_to_them",
+    ...GLYPH.alien,
+    rotation: 2,
 })
 new Glyph({
     name: "sex",
@@ -398,15 +448,19 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "undo",
+    ...GLYPH.limb,
+    rotation: 2,
+})
+new Glyph({
     name: "do",
-    path: [
-        0.5, 0,
-        0, 0,
-        0, 1,
-        0.5, 1,
-        0.5, 0.5,
-    ],
-    isBasic: true,
+    ...GLYPH.limb,
+    rotation: 3,
+})
+new Glyph({
+    name: "get",
+    ...GLYPH.limb,
+    rotation: 1,
 })
 new Glyph({
     name: "tool",
@@ -434,15 +488,8 @@ new Glyph({
 })
 new Glyph({
     name: "weapon2",
-    path: [
-        0, 0,
-        1, 1,
-        ,,
-        0.5, 0,
-        0, 0,
-        0, 0.5,
-    ],
-    isBasic: true,
+    ...GLYPH.weapon,
+    rotation: 1,
 })
 new Glyph({
     name: "head",
@@ -629,6 +676,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "out",
+    ...GLYPH.in,
+    rotation: 2,
+})
+new Glyph({
     name: "to",
     path: [
         0, 0,
@@ -636,6 +688,11 @@ new Glyph({
         0, 1,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "from",
+    ...GLYPH.to,
+    rotation: 2,
 })
 new Glyph({
     name: "unsure",
@@ -856,6 +913,11 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "indent",
+    ...GLYPH.bump,
+    rotation: 2,
+})
+new Glyph({
     name: "kelp",
     path: [
         1, 0,
@@ -937,6 +999,11 @@ new Glyph({
         0.5, 0,
     ],
     isBasic: true,
+})
+new Glyph({
+    name: "cold",
+    ...GLYPH.hot,
+    rotation: 2,
 })
 new Glyph({
     name: "temperate",
@@ -1257,20 +1324,10 @@ new Glyph({
 })
 
 new Glyph({
-    ...GLYPH.true,
-    name: "false",
-    rotation: 2,
-})
-new Glyph({
     name: "light",
     comp1: GLYPH.sky,
     comp2: GLYPH[1],
     arrangement: ARRANGE.CONTAIN,
-})
-new Glyph({
-    ...GLYPH.limb,
-    name: "undo",
-    rotation: 2,
 })
 new Glyph({
     name: "reflect",
@@ -1317,32 +1374,12 @@ new Glyph({
     arrangement: ARRANGE.VERTICAL,
 })
 new Glyph({
-    ...GLYPH.to,
-    name: "from",
-    rotation: 2,
-})
-new Glyph({
     name: "template",
     comp1: GLYPH.imitate,
     comp2: GLYPH.from,
     arrangement: ARRANGE.HORIZONTAL,
 })
 
-new Glyph({
-    ...GLYPH.left,
-    name: "right",
-    rotation: 2,
-})
-new Glyph({
-    ...GLYPH.up,
-    name: "down",
-    rotation: 2,
-})
-new Glyph({
-    ...GLYPH.big,
-    name: "small",
-    rotation: 2,
-})
 new Glyph({
     name: "increase",
     comp1: GLYPH.big,
