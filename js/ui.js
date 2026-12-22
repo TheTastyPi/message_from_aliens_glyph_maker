@@ -77,7 +77,8 @@ function addGlyph(glyph) {
 }
 
 function changeArrangement(arrange) {
-    let target = currentGlyph.getNonReverse();
+    let newGlyph = currentGlyph.copy();
+    let target = newGlyph.getNonReverse();
     if (target === GLYPH.empty_glyph) return;
     switch (arrange) {
         case ARRANGE.HORIZONTAL:
@@ -111,6 +112,7 @@ function changeArrangement(arrange) {
             break;
     }
     target.arrangement = arrange;
+    currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
@@ -128,18 +130,22 @@ function reverseGlyph() {
 }
 
 function swapComp() {
-    let target = currentGlyph.getNonReverse();
+    let newGlyph = currentGlyph.copy();
+    let target = newGlyph.getNonReverse();
     if (target.comp2 === null) return;
     if (target.arrange === ARRANGE.SHELF) return;
     let temp = target.comp1;
     target.comp1 = target.comp2;
     target.comp2 = temp;
+    currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
 function toggleSpace() {
-    let target = currentGlyph.getNonReverse();
+    let newGlyph = currentGlyph.copy();
+    let target = newGlyph.getNonReverse();
     target.hasSpace = !target.hasSpace;
+    currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
 
