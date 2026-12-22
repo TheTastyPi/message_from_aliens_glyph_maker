@@ -1097,6 +1097,16 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "corner_radical",
+    path: [
+        0, 0,
+        0, 1,
+        1, 1,
+    ],
+    isBasic: true,
+})
+
+new Glyph({
     name: "empty_glyph",
     path: [],
 })
