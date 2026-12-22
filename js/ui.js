@@ -197,7 +197,7 @@ function clear() {
 }
 
 function updateCustomGlyphs() {
-    let cont = eid("custom_screen");
+    let cont = eid("custom_screen0");
     let elems = [];
     for (let i in CUSTOM_GLYPH) {
         let elem = createGlyphElem([CUSTOM_GLYPH[i]]);
