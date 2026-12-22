@@ -32,13 +32,13 @@ body {
     display: flex;
 }
 
-#top_bar_left, .main_screen_left {
+#top_bar_left, #main_screen_left {
     border-right: 1.5px solid var(--line_color);
     flex: 1;
     position: relative;
 }
 
-#top_bar_right, .main_screen_right {
+#top_bar_right, #main_screen_right {
     border-left: 1.5px solid var(--line_color);
     flex: 1;
 }

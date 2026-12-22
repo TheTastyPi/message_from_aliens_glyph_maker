@@ -7,10 +7,6 @@ const GLYPH_ELEM = [];
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
 
-const PAGE_WIDTH = Math.floor(window.innerWidth / 2 / GLYPH_SIZE);
-const PAGE_HEIGHT = Math.floor(window.innerHeight * 0.9 / GLYPH_SIZE);
-const PAGE_MAX_GLYPH = PAGE_WIDTH * PAGE_HEIGHT;
-
 const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
@@ -197,16 +193,33 @@ function clear() {
 }
 
 function updateCustomGlyphs() {
-    let cont = eid("custom_screen0");
-    let elems = [];
+    eid("custom_screens").replaceChildren();
+    if (CUSTOM_GLYPH.length === 0) {
+        let newPage = document.createElement("div");
+        newPage.id = "custom_screen" + page;
+        newPage.classList.add("main_screen_right");
+        if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
+        eid("custom_screens").appendChild(newPage);
+        MAX_PAGE[1] = 0;
+    }
     for (let i in CUSTOM_GLYPH) {
         let elem = createGlyphElem([CUSTOM_GLYPH[i]]);
         elem.addEventListener("click", function() {
             addGlyph(CUSTOM_GLYPH[i]);
         })
-        elems.push(elem);
+        let page = Math.floor(i / getPageMaxGlyph());
+        if (Math.floor(i / getPageMaxGlyph()) === i / getPageMaxGlyph()) {
+            let newPage = document.createElement("div");
+            newPage.id = "custom_screen" + page;
+            newPage.classList.add("main_screen_right");
+            if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
+            eid("custom_screens").appendChild(newPage);
+            MAX_PAGE[1] = page;
+        }
+        let list = eid("custom_screen" + page);
+        list.appendChild(elem);
     }
-    cont.replaceChildren(...elems);
+    updatePageBtn();
 }
 
 function addCustom() {
@@ -247,6 +260,12 @@ function changePage(dir) {
     updatePageBtn();
 }
 
+function getPageMaxGlyph() {
+    let pageWidth = Math.floor(window.innerWidth / 2 / GLYPH_SIZE);
+    let pageHeight = Math.floor(window.innerHeight / GLYPH_SIZE - 2);
+    return pageWidth * pageHeight;
+}
+
 function updateGlyphColor() {
     updateCurrentGlyph()
     for (let i in GLYPH_ELEM) {
@@ -277,23 +296,25 @@ function createGlyphElem(glyphs) {
 }
 
 function listRadicals() {
+    eid("radical_screens").replaceChildren();
     for (let i = 0; i < RADICALS.length; i++) {
         let elem = createGlyphElem([RADICALS[i]]);
         elem.addEventListener("click", function() {
             addGlyph(RADICALS[i]);
         })
-        let page = Math.floor(i / PAGE_MAX_GLYPH);
-        if (i !== 0 && Math.floor(i / PAGE_MAX_GLYPH) === i / PAGE_MAX_GLYPH) {
+        let page = Math.floor(i / getPageMaxGlyph());
+        if (Math.floor(i / getPageMaxGlyph()) === i / getPageMaxGlyph()) {
             let newPage = document.createElement("div");
             newPage.id = "radical_screen" + page;
             newPage.classList.add("main_screen_right");
-            newPage.classList.add("hidden");
-            eid("main_screen").appendChild(newPage);
-            MAX_PAGE[0]++;
+            if (page !== currentPage || currentTab !== 0) newPage.classList.add("hidden");
+            eid("radical_screens").appendChild(newPage);
+            MAX_PAGE[0] = page;
         }
         let list = eid("radical_screen" + page);
         list.appendChild(elem);
     }
+    updatePageBtn();
 }
 
 function writeTitle() {
@@ -354,7 +375,6 @@ function fillTopBar() {
         changePage(1);
     })
     cont.appendChild(PAGE_BTN[2]);
-    updatePageBtn();
 }
 
 function addOptions() {
@@ -540,10 +560,14 @@ function addOptions() {
 }
 
 function init() {
-    listRadicals();
     writeTitle();
     fillTopBar();
-    addOptions()
+    listRadicals();
+    addOptions();
+    window.addEventListener("resize", function () {
+        listRadicals();
+        updateCustomGlyphs()
+    })
 }
 
 init();
