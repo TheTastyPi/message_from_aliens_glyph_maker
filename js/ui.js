@@ -1,7 +1,8 @@
 function eid(id) {return document.getElementById(id);}
 
-const main_canvas = eid("main_canvas");
-const main_ctx = main_canvas.getContext("2d");
+const MAIN_CANVAS = eid("main_canvas");
+const MAIN_CTX = MAIN_CANVAS.getContext("2d");
+const GLYPH_ELEM = [];
 
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
@@ -11,6 +12,8 @@ const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
 const ARRANGE_BTN = [];
 const ARRANGE_MOD_BTN = [];
+const PAGE_BTN = [];
+const COLOR_INPUT = [];
 
 const UNDO_HISTORY = [GLYPH.empty_glyph];
 
@@ -19,16 +22,18 @@ const CUSTOM_GLYPH = [];
 var modSize = 0.1;
 
 var currentTab = 0;
+var currentPage = 0;
+const MAX_PAGE = [0, 0, 1];
 
 var currentGlyph = GLYPH.empty_glyph;
 
 function updateCurrentGlyph(undo = false) {
-    main_ctx.clearRect(0, 0, main_canvas.width, main_canvas.height);
+    MAIN_CTX.clearRect(0, 0, MAIN_CANVAS.width, MAIN_CANVAS.height);
     if (currentGlyph.arrangement === ARRANGE.REVERSE) {
         currentGlyph.comp1.calculatePositions();
     }
     currentGlyph.calculatePositions();
-    currentGlyph.draw(main_ctx, 10, 10, 256);
+    currentGlyph.draw(MAIN_CTX, 10, 10, 256);
 
     for (let i in ARRANGE_BTN) ARRANGE_BTN[i].classList.remove("highlight");
     if (currentGlyph.getNonReverse().arrangement !== null) {
@@ -210,19 +215,47 @@ function addCustom() {
     updateCustomGlyphs()
 }
 
+function updatePageBtn() {
+    if (currentPage === 0) {
+        PAGE_BTN[0].classList.remove("hidden");
+        PAGE_BTN[1].classList.add("hidden");
+    } else {
+        PAGE_BTN[1].classList.remove("hidden");
+        PAGE_BTN[0].classList.add("hidden");
+    }
+    if (currentPage === MAX_PAGE[currentTab]) {
+        PAGE_BTN[2].classList.add("hidden");
+    } else {
+        PAGE_BTN[2].classList.remove("hidden");
+    }
+}
+
 function switchTab(tab) {
     TAB_BTN[currentTab].classList.remove("highlight");
     TAB_BTN[tab].classList.add("highlight");
-    eid(TAB_ID[currentTab]).classList.add("hidden");
-    eid(TAB_ID[tab]).classList.remove("hidden");
+    eid(TAB_ID[currentTab] + currentPage).classList.add("hidden");
+    eid(TAB_ID[tab] + 0).classList.remove("hidden");
     currentTab = tab;
+    currentPage = 0;
+    updatePageBtn();
 }
 
-function createGlyphElem(glyphs) {
-    let elem = document.createElement("canvas");
-    elem.width = glyphs.length * GLYPH_SIZE;
-    elem.height = GLYPH_SIZE;
-    let ctx = elem.getContext("2d");
+function changePage(dir) {
+    eid(TAB_ID[currentTab] + currentPage).classList.add("hidden");
+    eid(TAB_ID[currentTab] + (currentPage + dir)).classList.remove("hidden");
+    currentPage += dir;
+    updatePageBtn();
+}
+
+function updateGlyphColor() {
+    updateCurrentGlyph()
+    for (let i in GLYPH_ELEM) {
+        let [ctx, glyphs] = GLYPH_ELEM[i];
+        drawGlyphElem(ctx, glyphs);
+    }
+}
+
+function drawGlyphElem(ctx, glyphs) {
     for (let i in glyphs) {
         glyphs[i].draw(
             ctx, 
@@ -231,6 +264,15 @@ function createGlyphElem(glyphs) {
             GLYPH_SIZE - GLYPH_PADDING * 2
         );
     }
+}
+
+function createGlyphElem(glyphs) {
+    let elem = document.createElement("canvas");
+    elem.width = glyphs.length * GLYPH_SIZE;
+    elem.height = GLYPH_SIZE;
+    let ctx = elem.getContext("2d");
+    drawGlyphElem(ctx, glyphs)
+    GLYPH_ELEM.push([ctx, glyphs]);
     return elem;
 }
 
@@ -240,7 +282,7 @@ function listRadicals() {
         elem.addEventListener("click", function() {
             addGlyph(RADICALS[i]);
         })
-        let list = eid("radical_screen");
+        let list = eid("radical_screen0");
         list.appendChild(elem);
     }
 }
@@ -287,10 +329,29 @@ function fillTopBar() {
         addCustom();
     })
     cont.appendChild(temp);
+
+    temp = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph]);
+    cont.appendChild(temp);
+
+    PAGE_BTN[0] = createGlyphElem([GLYPH.empty_glyph]);
+    PAGE_BTN[0].classList.add("hidden");
+    cont.appendChild(PAGE_BTN[0]);
+    PAGE_BTN[1] = createGlyphElem([GLYPH.prev_word]);
+    PAGE_BTN[1].classList.add("hidden");
+    PAGE_BTN[1].addEventListener("click", function(){
+        changePage(-1);
+    })
+    cont.appendChild(PAGE_BTN[1]);
+    PAGE_BTN[2] = createGlyphElem([GLYPH.next_word]);
+    PAGE_BTN[2].classList.add("hidden");
+    PAGE_BTN[2].addEventListener("click", function(){
+        changePage(1);
+    })
+    cont.appendChild(PAGE_BTN[2]);
 }
 
 function addOptions() {
-    let cont = eid("modify_screen");
+    let cont = eid("modify_screen0");
     let label = createGlyphElem([GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
     cont.appendChild(label);
     let btn_glyphs = [GLYPH.horizontal, GLYPH.vertical, GLYPH.inside, GLYPH.graphic, GLYPH[2], GLYPH[3], GLYPH[4], GLYPH.false]
@@ -420,11 +481,45 @@ function addOptions() {
     
     cont.appendChild(document.createElement("br"));
 
-    btn = createGlyphElem([GLYPH.undo, GLYPH.modify, GLYPH.empty_glyph]);
+    btn = createGlyphElem([GLYPH.undo, GLYPH.modify]);
     btn.addEventListener("click", function(){
         resetMod();
     })
     cont.appendChild(btn);
+    
+    cont = eid("modify_screen1");
+
+    label = createGlyphElem([GLYPH.word, GLYPH.color, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
+    COLOR_INPUT[0] = document.createElement("input");
+    COLOR_INPUT[0].style.width = GLYPH_SIZE + "px";
+    COLOR_INPUT[0].style.height = GLYPH_SIZE + "px";
+    COLOR_INPUT[0].type = "color";
+    COLOR_INPUT[0].value = colors.line;
+    COLOR_INPUT[0].addEventListener("input", function() {
+        colors.line = COLOR_INPUT[0].value;
+        document.documentElement.style.setProperty("--line_color", colors.line);
+        updateGlyphColor()
+    })
+    cont.appendChild(COLOR_INPUT[0]);
+
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.empty, GLYPH.color, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
+    COLOR_INPUT[1] = document.createElement("input");
+    COLOR_INPUT[1].style.width = GLYPH_SIZE + "px";
+    COLOR_INPUT[1].style.height = GLYPH_SIZE + "px";
+    COLOR_INPUT[1].type = "color";
+    COLOR_INPUT[1].value = colors.bg;
+    COLOR_INPUT[1].addEventListener("input", function() {
+        colors.bg = COLOR_INPUT[1].value;
+        document.documentElement.style.setProperty("--bg_color", colors.bg);
+        updateGlyphColor()
+    })
+    cont.appendChild(COLOR_INPUT[1]);
 }
 
 function init() {
