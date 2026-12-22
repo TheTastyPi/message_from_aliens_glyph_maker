@@ -92,10 +92,14 @@ class Glyph {
         let newGlyph = new Glyph(this);
         newGlyph.mod1 = [...this.mod1];
         newGlyph.mod2 = [...this.mod2];
+        if (this.arrangement === ARRANGE.REVERSE) {
+            newGlyph.comp1 = this.comp1.copy();
+        }
         return newGlyph;
     }
 
     calculatePositions() {
+        if (this.arrangement === null) return;
         switch (this.arrangement) {
             case ARRANGE.REVERSE:
                 this.calculatePositionsReverse()
@@ -125,13 +129,55 @@ class Glyph {
                 this.calculatePositionsNone();
                 break;
         }
+        for (let i = 0; i < this.positions.length; i++) {
+            if (this.positions[i][0] === 0) {
+                let [dx, dy, ds] = this.mod1;
+                this.positions[i][1] += dx;
+                this.positions[i][2] += dy;
+                this.positions[i][3] *= ds;
+            } else {
+                let [dx, dy, ds] = this.mod2;
+                this.positions[i][1] += dx;
+                this.positions[i][2] += dy;
+                this.positions[i][3] *= ds;
+            }
+        }
+        let minX = this.positions[0][1], minY = this.positions[0][2], 
+            maxX = this.positions[0][1], maxY = this.positions[0][2];
+        for (let i = 0; i < this.positions.length; i++) {
+            let [num, x, y, s] = this.positions[i];
+            let width, height;
+            if (num === 0) {
+                width = this.comp1.width * s;
+                height = this.comp1.height * s;
+            } else {
+                width = this.comp2.width * s;
+                height = this.comp2.height * s;
+            }
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (x + width < minX) minX = x + width;
+            if (x + width > maxX) maxX = x + width;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            if (y + height < minY) minY = y + height;
+            if (y + height > maxY) maxY = y + height;
+        }
+        let scale = Math.min(1/(maxX - minX), 1/(maxY - minY));
+        for (let i = 0; i < this.positions.length; i++) {
+            this.positions[i][1] -= minX;
+            this.positions[i][2] -= minY;
+            this.positions[i][1] *= scale;
+            this.positions[i][2] *= scale;
+            this.positions[i][3] *= scale;
+        }
+        this.width = (maxX - minX) * scale;
+        this.height = (maxY - minY) * scale;
     }
 
     calculatePositionsReverse() {
         let [width, height, , ] = this.getCompDim();
-        this.width = width;
-        this.height = height;
-        this.positions = [[0, this.width, this.height, -1]];
+        this.positions = [[0, width, height, -1]];
     }
 
     calculatePositionsHorizontal() {
@@ -144,8 +190,6 @@ class Glyph {
             let newY2 = 0.5 - (height2 * scale / 2);
             let newX2 = width1 * scale;
             if (this.hasSpace) newX2 += SPACE * scale;
-            this.width = 1;
-            this.height = Math.max(height1 * scale, height2 * scale);
             let offsetY = Math.min(newY1, newY2);
             newY1 -= offsetY;
             newY2 -= offsetY;
@@ -160,8 +204,6 @@ class Glyph {
             let newX2 = 1 - (margin * 2) - width2;
             let newY1 = 0.5 - (height1 / 2);
             let newY2 = 0.5 - (height2 / 2);
-            this.width = 1 - (margin * 2);
-            this.height = 1;
             this.positions = [[0, 0, newY1, 1], [1, newX2, newY2, 1]];
         }
     }
@@ -176,8 +218,6 @@ class Glyph {
             let newX2 = 0.5 - (width2 * scale / 2);
             let newY2 = height1 * scale;
             if (this.hasSpace) newY2 += SPACE * scale;
-            this.width = Math.max(width1 * scale, width2 * scale);
-            this.height = 1;
             let offsetX = Math.min(newX1, newX2);
             newX1 -= offsetX;
             newX2 -= offsetX;
@@ -192,8 +232,6 @@ class Glyph {
             let newX1 = 0.5 - (width1 / 2);
             let newX2 = 0.5 - (width2 / 2);
             let newY2 = 1 - (margin * 2) - height2;
-            this.width = 1;
-            this.height = 1 - (margin * 2);
             this.positions = [[0, newX1, 0, 1], [1, newX2, newY2, 1]];
         }
     }
@@ -202,8 +240,6 @@ class Glyph {
         let [width1, height1, width2, height2] = this.getCompDim();
         let newX2 = width1 / 2 - (width2 / 4);
         let newY2 = height1 / 2 - (height2 / 4);
-        this.width = width1;
-        this.height = height1;
         this.positions = [[0, 0, 0, 1], [1, newX2, newY2, 0.5]];
     }
 
@@ -215,8 +251,6 @@ class Glyph {
         let scale = Math.min(slotWidth / width, slotHeight / height);
         let newY1 = height * scale - 0.25;
         let newX2 = 1 - (width + (1 - width) /2) * scale;
-        this.width = 1;
-        this.height = 0.5 + newY1;
         this.positions = [[0, 0, newY1, 1], [1, newX2, 0, scale]];
     }
 
@@ -225,38 +259,29 @@ class Glyph {
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (1 + width + space);
         let newX2 = (1 + space) * scale;
-        this.width = 1;
-        this.height = height * scale;
         this.positions = [[0, 0, 0, scale], [0, newX2, 0, scale]];
     }
 
     calculatePositionsTriple() {
-        let [width, height, , ] = this.getCompDim();
+        let [, height, , ] = this.getCompDim();
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (2 + space);
         let newX2 = (1 + space) * scale;
         let newX3 = (0.5 + space/2) * scale;
         let newY = (height + space) * scale
-        this.width = (1 + width + space) * scale;
-        this.height = (1 + height + space) * scale;
         this.positions = [[0, 0, newY, scale], [0, newX2, newY, scale], [0, newX3, 0, scale]];
     }
 
     calculatePositionsQuad() {
-        let [width, height, , ] = this.getCompDim();
+        let [, height, , ] = this.getCompDim();
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (2 + space);
         let newX = (1 + space) * scale;
         let newY = (height + space) * scale
-        this.width = (1 + width + space) * scale;
-        this.height = (1 + height + space) * scale;
         this.positions = [[0, 0, 0, scale], [0, newX, 0, scale], [0, 0, newY, scale], [0, newX, newY, scale]];
     }
 
     calculatePositionsNone() {
-        let [width1, height1, width2, height2] = this.getCompDim();
-        this.width = Math.max(width1, width2);
-        this.height = Math.max(height1, height2);
         this.positions = [[0, 0, 0, 1], [1, 0, 0, 1]];
     }
 
@@ -298,17 +323,9 @@ class Glyph {
                 let [comp_num, dx, dy, ds] = this.positions[i];
                 let comp;
                 if (comp_num === 0) {
-                    let [modx, mody, mods] = this.mod1;
                     comp = this.comp1;
-                    dx += modx;
-                    dy += mody;
-                    ds *= mods;
                 } else {
-                    let [modx, mody, mods] = this.mod2;
                     comp = this.comp2;
-                    dx += modx;
-                    dy += mody;
-                    ds *= mods;
                 }
                 comp.draw(ctx, x + (dx * scale), y + (dy * scale), ds * scale, false);
             }

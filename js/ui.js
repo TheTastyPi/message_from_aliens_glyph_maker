@@ -24,6 +24,9 @@ var currentGlyph = GLYPH.empty_glyph;
 
 function updateCurrentGlyph(undo = false) {
     main_ctx.clearRect(0, 0, main_canvas.width, main_canvas.height);
+    if (currentGlyph.arrangement === ARRANGE.REVERSE) {
+        currentGlyph.comp1.calculatePositions();
+    }
     currentGlyph.calculatePositions();
     currentGlyph.draw(main_ctx, 10, 10, 256);
 
@@ -84,6 +87,7 @@ function changeArrangement(arrange) {
         case ARRANGE.HORIZONTAL:
         case ARRANGE.VERTICAL:
         case ARRANGE.CONTAIN:
+        case ARRANGE.NONE:
             if (target.comp2 === null) return;
             break;
         case ARRANGE.SHELF:
@@ -150,12 +154,27 @@ function toggleSpace() {
 }
 
 function modComp(num, x, y, s) {
+    if (currentGlyph.getNonReverse().comp2 === null) return;
     let newGlyph = currentGlyph.copy();
-    let target = newGlyph.mod1;
-    if (num === 1) target = newGlyph.mod2;
+    if (newGlyph.arrangement === ARRANGE.REVERSE) {
+        num = 1 - num;
+        x *= -1;
+        y *= -1;
+    }
+    let target = newGlyph.getNonReverse().mod1;
+    if (num === 1) target = newGlyph.getNonReverse().mod2;
     target[0] += x;
     target[1] += y;
     target[2] += s;
+    currentGlyph = newGlyph;
+    updateCurrentGlyph();
+}
+
+function resetMod() {
+    if (currentGlyph.getNonReverse().comp2 === null) return;
+    let newGlyph = currentGlyph.copy();
+    newGlyph.getNonReverse().mod1 = [0, 0, 1];
+    newGlyph.getNonReverse().mod2 = [0, 0, 1];
     currentGlyph = newGlyph;
     updateCurrentGlyph();
 }
@@ -403,9 +422,7 @@ function addOptions() {
 
     btn = createGlyphElem([GLYPH.undo, GLYPH.modify, GLYPH.empty_glyph]);
     btn.addEventListener("click", function(){
-        currentGlyph.mod1 = [0, 0, 1];
-        currentGlyph.mod2 = [0, 0, 1];
-        updateCurrentGlyph();
+        resetMod();
     })
     cont.appendChild(btn);
 }
