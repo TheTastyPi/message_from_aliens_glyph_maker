@@ -413,6 +413,18 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "weapon2",
+    path: [
+        0, 0,
+        1, 1,
+        ,,
+        0.5, 0,
+        0, 0,
+        0, 0.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
     name: "head",
     path: [
         0, 1,
@@ -734,6 +746,26 @@ new Glyph({
         ,,
         0, 1.5,
         -0.5, 1.5,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "bug",
+    path: [
+        0, 0,
+        0, 2,
+        1, 2,
+        1, 0,
+        null, null,
+        ,,
+        0, 1,
+        1, 1,
+        ,,
+        0, 0,
+        0, -0.5,
+        ,,
+        1, 0,
+        1, -0.5,
     ],
     isBasic: true,
 })
