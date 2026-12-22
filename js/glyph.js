@@ -282,7 +282,12 @@ class Glyph {
     }
 
     calculatePositionsNone() {
-        this.positions = [[0, 0, 0, 1], [1, 0, 0, 1]];
+        let [width1, height1, width2, height2] = this.getCompDim();
+        let newX1 = (1 - width1) / 2;
+        let newY1 = (1 - height1) / 2;
+        let newX2 = (1 - width2) / 2;
+        let newY2 = (1 - height2) / 2;
+        this.positions = [[0, newX1, newY1, 1], [1, newX2, newY2, 1]];
     }
 
     drawPath(ctx, x, y, scale, points) {
