@@ -22,13 +22,12 @@ body {
 
 #top_bar {
     border-bottom: 1.5px solid var(--line_color);
-    flex: 1;
     display: flex;
 }
 
 #main_screen {
     border-top: 1.5px solid var(--line_color);
-    flex: 9;
+    flex: 1;
     display: flex;
 }
 
@@ -49,4 +48,12 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
     border: 3px solid rgb(from var(--line_color) r g b / 0.5);
+}
+
+#custom_screens_control {
+    border-bottom: 1.5px solid var(--line_color);
+}
+
+#custom_screens_content {
+    border-top: 1.5px solid var(--line_color);
 }

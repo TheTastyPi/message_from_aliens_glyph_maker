@@ -69,13 +69,11 @@ class Glyph {
     getCompDim() {
         let width1 = this.comp1.width * this.mod1[2];
         let width2 = this.comp2.width * this.mod2[2];
+        if (this.comp1.rotation % 2 === 1) [width1, height1] = [height1, width1];
+        if (this.comp2 === null) return [width1, height1];
         let height1 = this.comp1.height * this.mod1[2];
         let height2 = this.comp2.height * this.mod2[2];
-        if (this.comp1.rotation % 2 === 1) [width1, height1] = [height1, width1];
         if (this.comp2.rotation % 2 === 1) [width2, height2] = [height2, width2];
-        if (this.comp2 === null) {
-            return [width1, height1];
-        }
         return [width1, height1, width2, height2];
     }
 
@@ -328,9 +326,6 @@ class Glyph {
     }
 
     draw(ctx, x, y, scale, root=true, reflect=false, rotation=0) {
-        ctx.strokeStyle = colors.line;
-        ctx.lineWidth = LINE_WIDTH;
-        ctx.lineJoin = "round";
         reflect ^= this.reflect;
         rotation += this.rotation;
         rotation %= 4;
@@ -343,6 +338,10 @@ class Glyph {
             height = this.width;
         }
         if (root) {
+            ctx.strokeStyle = colors.line;
+            ctx.lineWidth = LINE_WIDTH;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
             x += ((1 - width) / 2 + this.shift[0]) * scale;
             y += ((1 - height) / 2 + this.shift[1]) * scale;
             ctx.beginPath();

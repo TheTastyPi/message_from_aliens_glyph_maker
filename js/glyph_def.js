@@ -1445,3 +1445,10 @@ new Glyph({
     comp2: GLYPH.word,
     arrangement: ARRANGE.HORIZONTAL,
 })
+
+new Glyph({
+    name: "add",
+    comp1: GLYPH.positive,
+    comp2: GLYPH.change,
+    arrangement: ARRANGE.VERTICAL,
+})

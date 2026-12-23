@@ -10,6 +10,9 @@ const GLYPH_PADDING = 7;
 const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
+const CUSTOM_GLYPH_CONTROL_BTN = [];
+var customGlyphMode = 0;
+
 const ARRANGE_BTN = [];
 const ARRANGE_MOD_BTN = {};
 const PAGE_BTN = [];
@@ -192,42 +195,6 @@ function clear() {
     updateCurrentGlyph();
 }
 
-function updateCustomGlyphs() {
-    eid("custom_screens").replaceChildren();
-    if (CUSTOM_GLYPH.length === 0) {
-        let newPage = document.createElement("div");
-        newPage.id = "custom_screen0";
-        newPage.classList.add("main_screen_right");
-        if (0 !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
-        eid("custom_screens").appendChild(newPage);
-        MAX_PAGE[1] = 0;
-    }
-    for (let i in CUSTOM_GLYPH) {
-        let elem = createGlyphElem([CUSTOM_GLYPH[i]]);
-        elem.addEventListener("click", function() {
-            addGlyph(CUSTOM_GLYPH[i]);
-        })
-        let page = Math.floor(i / getPageMaxGlyph());
-        if (Math.floor(i / getPageMaxGlyph()) === i / getPageMaxGlyph()) {
-            let newPage = document.createElement("div");
-            newPage.id = "custom_screen" + page;
-            newPage.classList.add("main_screen_right");
-            if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
-            eid("custom_screens").appendChild(newPage);
-            MAX_PAGE[1] = page;
-        }
-        let list = eid("custom_screen" + page);
-        list.appendChild(elem);
-    }
-    updatePageBtn();
-}
-
-function addCustom() {
-    if (currentGlyph === GLYPH.empty_glyph) return;
-    CUSTOM_GLYPH.push(currentGlyph);
-    updateCustomGlyphs()
-}
-
 function updatePageBtn() {
     if (currentPage === 0) {
         PAGE_BTN[0].classList.remove("hidden");
@@ -247,7 +214,9 @@ function switchTab(tab) {
     TAB_BTN[currentTab].classList.remove("highlight");
     TAB_BTN[tab].classList.add("highlight");
     eid(TAB_ID[currentTab] + currentPage).classList.add("hidden");
+    eid(TAB_ID[currentTab] + "s").classList.add("hidden");
     eid(TAB_ID[tab] + 0).classList.remove("hidden");
+    eid(TAB_ID[tab] + "s").classList.remove("hidden");
     currentTab = tab;
     currentPage = 0;
     updatePageBtn();
@@ -260,9 +229,9 @@ function changePage(dir) {
     updatePageBtn();
 }
 
-function getPageMaxGlyph() {
-    let pageWidth = Math.floor(window.innerWidth / 2 / GLYPH_SIZE);
-    let pageHeight = Math.floor(window.innerHeight / GLYPH_SIZE - 2);
+function getPageMaxGlyph(dx=0, dy=0) {
+    let pageWidth = Math.floor(window.innerWidth / 2 / GLYPH_SIZE) + dx;
+    let pageHeight = Math.floor(window.innerHeight / GLYPH_SIZE - 2) + dy;
     return pageWidth * pageHeight;
 }
 
@@ -312,6 +281,100 @@ function listRadicals() {
             MAX_PAGE[0] = page;
         }
         let list = eid("radical_screen" + page);
+        list.appendChild(elem);
+    }
+    updatePageBtn();
+}
+
+function addCustom() {
+    if (currentGlyph === GLYPH.empty_glyph) return;
+    CUSTOM_GLYPH.push(currentGlyph);
+    updateCustomGlyphs()
+}
+
+function customGlyphAction(i) {
+    switch (customGlyphMode) {
+        case 0:
+            addGlyph(CUSTOM_GLYPH[i]);
+            break;
+        case 1:
+            if (i === 0) return;
+            [CUSTOM_GLYPH[i-1], CUSTOM_GLYPH[i]] = [CUSTOM_GLYPH[i], CUSTOM_GLYPH[i-1]];
+            updateCustomGlyphs();
+            break;
+        case 2:
+            if (i === CUSTOM_GLYPH.length-1) return;
+            [CUSTOM_GLYPH[i], CUSTOM_GLYPH[i+1]] = [CUSTOM_GLYPH[i+1], CUSTOM_GLYPH[i]];
+            updateCustomGlyphs();
+            break;
+        case 3:
+            CUSTOM_GLYPH.splice(i, 1);
+            updateCustomGlyphs();
+            break;
+    }
+}
+
+function switchCustomGlyphControlMode(mode) {
+    CUSTOM_GLYPH_CONTROL_BTN[customGlyphMode].classList.remove("highlight");
+    CUSTOM_GLYPH_CONTROL_BTN[mode].classList.add("highlight");
+    customGlyphMode = mode;
+}
+
+function fillCustomGlyphControl() {
+    let cont = eid("custom_screens_control");
+
+    CUSTOM_GLYPH_CONTROL_BTN[0] = createGlyphElem([GLYPH.add]);
+    CUSTOM_GLYPH_CONTROL_BTN[0].addEventListener("click", function(){
+        switchCustomGlyphControlMode(0);
+    })
+    CUSTOM_GLYPH_CONTROL_BTN[0].classList.add("highlight");
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[0]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[1] = createGlyphElem([GLYPH.left]);
+    CUSTOM_GLYPH_CONTROL_BTN[1].addEventListener("click", function(){
+        switchCustomGlyphControlMode(1);
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[1]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[2] = createGlyphElem([GLYPH.right]);
+    CUSTOM_GLYPH_CONTROL_BTN[2].addEventListener("click", function(){
+        switchCustomGlyphControlMode(2);
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[2]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[3] = createGlyphElem([GLYPH.erase]);
+    CUSTOM_GLYPH_CONTROL_BTN[3].addEventListener("click", function(){
+        switchCustomGlyphControlMode(3);
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[3]);
+}
+
+function updateCustomGlyphs() {
+    eid("custom_screens_content").replaceChildren();
+    if (CUSTOM_GLYPH.length === 0) {
+        let newPage = document.createElement("div");
+        newPage.id = "custom_screen0";
+        newPage.classList.add("main_screen_right");
+        if (0 !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
+        eid("custom_screens_content").appendChild(newPage);
+        MAX_PAGE[1] = 0;
+    }
+    for (let i = 0; i < CUSTOM_GLYPH.length; i++) {
+        let elem = createGlyphElem([CUSTOM_GLYPH[i]]);
+        elem.addEventListener("click", function() {
+            customGlyphAction(i);
+        })
+        let maxGlyph = getPageMaxGlyph(0, -1);
+        let page = Math.floor(i / maxGlyph);
+        if (Math.floor(i / maxGlyph) === i / maxGlyph) {
+            let newPage = document.createElement("div");
+            newPage.id = "custom_screen" + page;
+            newPage.classList.add("main_screen_right");
+            if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
+            eid("custom_screens_content").appendChild(newPage);
+            MAX_PAGE[1] = page;
+        }
+        let list = eid("custom_screen" + page);
         list.appendChild(elem);
     }
     updatePageBtn();
@@ -562,7 +625,9 @@ function addOptions() {
 function init() {
     writeTitle();
     fillTopBar();
+    fillCustomGlyphControl();
     listRadicals();
+    updateCustomGlyphs();
     addOptions();
     window.addEventListener("resize", function () {
         listRadicals();
