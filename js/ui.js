@@ -305,7 +305,7 @@ function addCustom() {
     if (currentGlyph === GLYPH.empty_glyph) return;
     CUSTOM_GLYPH.push(currentGlyph);
     updateCustomGlyphs()
-    notify([GLYPH.word, GLYPH.in, GLYPH.variant, GLYPH.de, GLYPH.page]);
+    notify([GLYPH.word, GLYPH.is, GLYPH.in, GLYPH.variant, GLYPH.de, GLYPH.page]);
 }
 
 function customGlyphAction(i) {
@@ -411,7 +411,7 @@ async function exportGlyph() {
     if (currentGlyph === GLYPH.empty_glyph) return;
     let str = currentGlyph.toString();
     await navigator.clipboard.writeText(str);
-    notify([GLYPH.word, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
+    notify([GLYPH.word, GLYPH.is, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
 }
 
 async function importGlyph() {
