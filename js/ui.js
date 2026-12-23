@@ -251,6 +251,7 @@ function updateGlyphColor() {
     updateCurrentGlyph()
     for (let i in GLYPH_ELEM) {
         let [ctx, glyphs] = GLYPH_ELEM[i];
+        ctx.clearRect(0, 0, GLYPH_SIZE, GLYPH_SIZE);
         drawGlyphElem(ctx, glyphs);
     }
 }
