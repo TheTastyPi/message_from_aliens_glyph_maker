@@ -7,6 +7,8 @@ const GLYPH_ELEM = [];
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
 
+var notificationTimeoutID = null;
+
 const TAB_BTN = [];
 const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
 
@@ -303,6 +305,7 @@ function addCustom() {
     if (currentGlyph === GLYPH.empty_glyph) return;
     CUSTOM_GLYPH.push(currentGlyph);
     updateCustomGlyphs()
+    notify([GLYPH.word, GLYPH.in, GLYPH.variant, GLYPH.de, GLYPH.page]);
 }
 
 function customGlyphAction(i) {
@@ -393,9 +396,47 @@ function updateCustomGlyphs() {
     updatePageBtn();
 }
 
+function notify(glyphs) {
+    if (notificationTimeoutID !== null) clearTimeout(notificationTimeoutID);
+    let cont = eid("notification");
+    let msg = createGlyphElem(glyphs);
+    cont.replaceChildren(msg);
+    notificationTimeoutID = setTimeout(() => {
+        cont.replaceChildren();
+        notificationTimeoutID = null;
+    }, 2000);
+}
+
+async function exportGlyph() {
+    if (currentGlyph === GLYPH.empty_glyph) return;
+    let str = currentGlyph.toString();
+    await navigator.clipboard.writeText(str);
+    notify([GLYPH.word, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
+}
+
+async function importGlyph() {
+    try {
+        let str = await navigator.clipboard.readText();
+        let newGlyph = Glyph.parse(str);
+        currentGlyph = newGlyph;
+        updateCurrentGlyph();
+    } catch(e) {
+        notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
+    }
+}
+
 function writeTitle() {
-    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.word, GLYPH.variant, GLYPH.tool])
+    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.word, GLYPH.variant, GLYPH.tool, GLYPH.empty_glyph, GLYPH.empty_glyph, GLYPH.empty_glyph]);
     eid("top_bar_left").appendChild(elem);
+
+    let btn;
+    btn = createGlyphElem([GLYPH.template]);
+    btn.addEventListener("click", exportGlyph);
+    eid("top_bar_left").appendChild(btn);
+
+    btn = createGlyphElem([GLYPH.recreation]);
+    btn.addEventListener("click", importGlyph);
+    eid("top_bar_left").appendChild(btn);
 }
 
 function fillTopBar() {
@@ -430,7 +471,7 @@ function fillTopBar() {
         clear();
     })
     cont.appendChild(temp);
-    temp = createGlyphElem([GLYPH.template]);
+    temp = createGlyphElem([GLYPH.store]);
     temp.addEventListener("click", function(){
         addCustom();
     })

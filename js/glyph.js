@@ -61,12 +61,13 @@ class Glyph {
             this.height = (maxY - minY) * pathScale;
             this.positions = null;
         }
+        if (isBasic) this.id = ALL_GLYPHS.length;
         ALL_GLYPHS.push(this);
         GLYPH[name] = this;
         if (isBasic) RADICALS.push(this);
     }
 
-    getCompDim() {
+    #getCompDim() {
         let width1 = this.comp1.width * this.mod1[2];
         let height1 = this.comp1.height * this.mod1[2];
         if (this.comp1.rotation % 2 === 1) [width1, height1] = [height1, width1];
@@ -88,28 +89,28 @@ class Glyph {
         if (this.arrangement === null) return;
         switch (this.arrangement) {
             case ARRANGE.HORIZONTAL:
-                this.calculatePositionsHorizontal();
+                this.#calculatePositionsHorizontal();
                 break;
             case ARRANGE.VERTICAL:
-                this.calculatePositionsVertical();
+                this.#calculatePositionsVertical();
                 break;
             case ARRANGE.CONTAIN:
-                this.calculatePositionsContain();
+                this.#calculatePositionsContain();
                 break;
             case ARRANGE.SHELF:
-                this.calculatePositionsShelf();
+                this.#calculatePositionsShelf();
                 break;
             case ARRANGE.DOUBLE:
-                this.calculatePositionsDouble();
+                this.#calculatePositionsDouble();
                 break;
             case ARRANGE.TRIPLE:
-                this.calculatePositionsTriple();
+                this.#calculatePositionsTriple();
                 break;
             case ARRANGE.QUAD:
-                this.calculatePositionsQuad();
+                this.#calculatePositionsQuad();
                 break;
             case ARRANGE.NONE:
-                this.calculatePositionsNone();
+                this.#calculatePositionsNone();
                 break;
         }
         for (let i = 0; i < this.positions.length; i++) {
@@ -158,8 +159,8 @@ class Glyph {
         this.height = (maxY - minY) * scale;
     }
 
-    calculatePositionsHorizontal() {
-        let [width1, height1, width2, height2] = this.getCompDim();
+    #calculatePositionsHorizontal() {
+        let [width1, height1, width2, height2] = this.#getCompDim();
         let totalWidth = width1 + width2;
         if (this.hasSpace) totalWidth += SPACE;
         if (totalWidth > 1) {
@@ -186,8 +187,8 @@ class Glyph {
         }
     }
 
-    calculatePositionsVertical() {
-        let [width1, height1, width2, height2] = this.getCompDim();
+    #calculatePositionsVertical() {
+        let [width1, height1, width2, height2] = this.#getCompDim();
         let totalHeight = height1 + height2;
         if (this.hasSpace) totalHeight += SPACE;
         if (totalHeight > 1) {
@@ -214,15 +215,15 @@ class Glyph {
         }
     }
 
-    calculatePositionsContain() {
-        let [width1, height1, width2, height2] = this.getCompDim();
+    #calculatePositionsContain() {
+        let [width1, height1, width2, height2] = this.#getCompDim();
         let newX2 = width1 / 2 - (width2 / 4);
         let newY2 = height1 / 2 - (height2 / 4);
         this.positions = [[0, 0, 0, 1], [1, newX2, newY2, 0.5]];
     }
 
-    calculatePositionsShelf() {
-        let [, , width, height] = this.getCompDim();
+    #calculatePositionsShelf() {
+        let [, , width, height] = this.#getCompDim();
         let margin = 0.25;
         let slotWidth = 1 - margin;
         let slotHeight = 1 - (margin * 2);
@@ -232,16 +233,16 @@ class Glyph {
         this.positions = [[0, 0, newY1, 1], [1, newX2, 0, scale]];
     }
 
-    calculatePositionsDouble() {
-        let [width, height, , ] = this.getCompDim();
+    #calculatePositionsDouble() {
+        let [width, , , ] = this.#getCompDim();
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (1 + width + space);
         let newX2 = (1 + space) * scale;
         this.positions = [[0, 0, 0, scale], [0, newX2, 0, scale]];
     }
 
-    calculatePositionsTriple() {
-        let [, height, , ] = this.getCompDim();
+    #calculatePositionsTriple() {
+        let [, height, , ] = this.#getCompDim();
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (2 + space);
         let newX2 = (1 + space) * scale;
@@ -250,8 +251,8 @@ class Glyph {
         this.positions = [[0, 0, newY, scale], [0, newX2, newY, scale], [0, newX3, 0, scale]];
     }
 
-    calculatePositionsQuad() {
-        let [, height, , ] = this.getCompDim();
+    #calculatePositionsQuad() {
+        let [, height, , ] = this.#getCompDim();
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (2 + space);
         let newX = (1 + space) * scale;
@@ -259,8 +260,8 @@ class Glyph {
         this.positions = [[0, 0, 0, scale], [0, newX, 0, scale], [0, 0, newY, scale], [0, newX, newY, scale]];
     }
 
-    calculatePositionsNone() {
-        let [width1, height1, width2, height2] = this.getCompDim();
+    #calculatePositionsNone() {
+        let [width1, height1, width2, height2] = this.#getCompDim();
         let newX1 = (1 - width1) / 2;
         let newY1 = (1 - height1) / 2;
         let newX2 = (1 - width2) / 2;
@@ -268,7 +269,7 @@ class Glyph {
         this.positions = [[0, newX1, newY1, 1], [1, newX2, newY2, 1]];
     }
 
-    transformPoint(x, y, reflect, rotation) {
+    #transformPoint(x, y, reflect, rotation) {
         for (let i = 0; i < rotation; i++) {
             [x, y] = [y, (i % 2 === 0 ? this.width : this.height)-x];
         }
@@ -278,7 +279,7 @@ class Glyph {
         return [x, y];
     }
 
-    transformPosition(position, reflect, rotation) {
+    #transformPosition(position, reflect, rotation) {
         let [num, x, y, s] = position;
         let width, height;
         if (num === 0) {
@@ -302,7 +303,7 @@ class Glyph {
         return [x, y];
     }
 
-    drawPath(ctx, x, y, scale, reflect, rotation, points) {
+    #drawPath(ctx, x, y, scale, reflect, rotation, points) {
         let newPath = true;
         for (let i = 0; i < points.length/2; i++) {
             let dx = points[2*i];
@@ -315,7 +316,7 @@ class Glyph {
                 ctx.closePath();
                 continue;
             }
-            [dx, dy] = this.transformPoint(dx, dy, reflect, rotation);
+            [dx, dy] = this.#transformPoint(dx, dy, reflect, rotation);
             if (newPath) {
                 ctx.moveTo(x + scale*dx, y + scale*dy);
                 newPath = false;
@@ -347,11 +348,11 @@ class Glyph {
             ctx.beginPath();
         }
         if (this.path !== null) {
-            this.drawPath(ctx, x, y, scale, reflect, rotation, this.path);
+            this.#drawPath(ctx, x, y, scale, reflect, rotation, this.path);
         } else {
             for (let i in this.positions) {
                 let [comp_num, dx, dy, ds] = this.positions[i];
-                [dx, dy] = this.transformPosition(this.positions[i], reflect, rotation);
+                [dx, dy] = this.#transformPosition(this.positions[i], reflect, rotation);
                 let comp;
                 if (comp_num === 0) {
                     comp = this.comp1;
@@ -362,5 +363,43 @@ class Glyph {
             }
         }
         if (root) ctx.stroke();
+    }
+
+    #toObj() {
+        if (this.isBasic) {
+            return this.id;
+        } else {
+            return [
+                this.comp1.#toObj(),
+                this.comp2.#toObj(),
+                this.arrangement,
+                this.mod1,
+                this.mod2,
+            ];
+        }
+    }
+
+    toString() {
+        return JSON.stringify(this.#toObj());
+    }
+
+    static #unObj(obj) {
+        if (typeof obj === "number") {
+            return ALL_GLYPHS[obj];
+        } else {
+            let [comp1, comp2, arrangement, mod1, mod2] = obj;
+            return new Glyph({
+                comp1: this.#unObj(comp1),
+                comp2: this.#unObj(comp2),
+                arrangement: arrangement,
+                mod1: mod1,
+                mod2: mod2,
+            })
+        }
+    }
+
+    static parse(str) {
+        let obj = JSON.parse(str);
+        return this.#unObj(obj);
     }
 }

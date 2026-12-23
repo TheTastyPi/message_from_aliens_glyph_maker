@@ -1379,6 +1379,12 @@ new Glyph({
     comp2: GLYPH.from,
     arrangement: ARRANGE.HORIZONTAL,
 })
+new Glyph({
+    name: "recreation",
+    comp1: GLYPH.imitate,
+    comp2: GLYPH.to,
+    arrangement: ARRANGE.HORIZONTAL,
+})
 
 new Glyph({
     name: "increase",
@@ -1451,4 +1457,43 @@ new Glyph({
     comp1: GLYPH.positive,
     comp2: GLYPH.change,
     arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "storage",
+    comp1: GLYPH.place,
+    comp2: GLYPH.set,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "store",
+    comp1: GLYPH.storage,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "paper",
+    comp1: GLYPH.place,
+    comp2: GLYPH.graphic,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "page",
+    comp1: GLYPH.paper,
+    comp2: GLYPH[1],
+    arrangement: ARRANGE.HORIZONTAL,
+})
+
+new Glyph({
+    name: "is",
+    comp1: GLYPH.than,
+    comp2: GLYPH.true,
+    arrangement: ARRANGE.CONTAIN,
+})
+new Glyph({
+    name: "fail",
+    comp1: GLYPH.false,
+    comp2: GLYPH.game,
+    arrangement: ARRANGE.CONTAIN,
 })
