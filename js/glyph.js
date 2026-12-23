@@ -67,6 +67,39 @@ class Glyph {
         if (isBasic) RADICALS.push(this);
     }
 
+    getSubGlyph(path) {
+        let glyph = this;
+        for (let i in path) {
+            if (!path[i]) {
+                glyph = glyph.comp1;
+            } else {
+                glyph = glyph.comp2;
+            }
+        }
+        return glyph;
+    }
+
+    setSubGlyph(glyph, path) {
+        if (path.length === 0) return glyph;
+        let newGlyph = this.copy();
+        let curr = newGlyph;
+        for (let i = 0; i < path.length-1; i++) {
+            if (!path[i]) {
+                curr.comp1 = curr.comp1.copy();
+                curr = curr.comp1;
+            } else {
+                curr.comp2 = curr.comp2.copy();
+                curr = curr.comp2;
+            }
+        }
+        if (!path[path.length-1]) {
+            curr.comp1 = glyph;
+        } else {
+            curr.comp2 = glyph;
+        }
+        return newGlyph;
+    }
+
     #getCompDim() {
         let width1 = this.comp1.width * this.mod1[2];
         let height1 = this.comp1.height * this.mod1[2];

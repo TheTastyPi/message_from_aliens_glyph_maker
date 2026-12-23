@@ -20,7 +20,7 @@ const ARRANGE_MOD_BTN = {};
 const PAGE_BTN = [];
 const COLOR_INPUT = [];
 
-const UNDO_HISTORY = [GLYPH.empty_glyph];
+const UNDO_HISTORY = [[GLYPH.empty_glyph, []]];
 
 const CUSTOM_GLYPH = [];
 
@@ -31,35 +31,45 @@ var currentPage = 0;
 const MAX_PAGE = [0, 0, 1];
 
 var currentGlyph = GLYPH.empty_glyph;
+var path = [];
+
+function getTargetGlyph() {
+    return currentGlyph.getSubGlyph(path);
+}
 
 function updateCurrentGlyph(undo = false) {
+    let targetGlyph = getTargetGlyph();
+
     MAIN_CTX.clearRect(0, 0, MAIN_CANVAS.width, MAIN_CANVAS.height);
-    currentGlyph.calculatePositions();
-    currentGlyph.draw(MAIN_CTX, 10, 10, 256);
+    targetGlyph.calculatePositions();
+    targetGlyph.draw(MAIN_CTX, 10, 10, 256);
 
     for (let i in ARRANGE_BTN) ARRANGE_BTN[i].classList.remove("highlight");
-    if (currentGlyph.arrangement !== null) {
-        ARRANGE_BTN[currentGlyph.arrangement].classList.add("highlight");
+    if (targetGlyph.arrangement !== null) {
+        ARRANGE_BTN[targetGlyph.arrangement].classList.add("highlight");
     }
-    if (currentGlyph.hasSpace) {
+    if (targetGlyph.hasSpace) {
         ARRANGE_MOD_BTN.space.classList.add("highlight");
     } else {
         ARRANGE_MOD_BTN.space.classList.remove("highlight");
     }
-    if (!undo) UNDO_HISTORY.push(currentGlyph);
+    if (!undo) UNDO_HISTORY.push([currentGlyph, path]);
 }
 
 function addGlyph(glyph) {
-    if (currentGlyph === GLYPH.empty_glyph) {
-        currentGlyph = glyph;
-    } else if (currentGlyph === glyph) {
-        currentGlyph = new Glyph({
-            comp1: currentGlyph,
+    let targetGlyph = getTargetGlyph();
+    let newGlyph;
+    
+    if (targetGlyph === GLYPH.empty_glyph) {
+        newGlyph = glyph;
+    } else if (targetGlyph === glyph) {
+        newGlyph = new Glyph({
+            comp1: targetGlyph,
             arrangement: ARRANGE.DOUBLE
         });
-    } else if (currentGlyph.comp1 === glyph && currentGlyph.comp2 === null) {
+    } else if (targetGlyph.comp1 === glyph && targetGlyph.comp2 === null) {
         let nextArrange;
-        switch (currentGlyph.arrangement) {
+        switch (targetGlyph.arrangement) {
             case ARRANGE.DOUBLE:
                 nextArrange = ARRANGE.TRIPLE;
                 break;
@@ -71,19 +81,25 @@ function addGlyph(glyph) {
                 break;
         }
         changeArrangement(nextArrange)
+        updateCurrentGlyph();
+        return;
     } else {
-        currentGlyph = new Glyph({
-            comp1: currentGlyph,
+        newGlyph = new Glyph({
+            comp1: targetGlyph,
             comp2: glyph,
             arrangement: ARRANGE.HORIZONTAL
         });
     }
+
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function changeArrangement(arrange) {
-    if (currentGlyph === GLYPH.empty_glyph) return;
-    let newGlyph = currentGlyph.copy();
+    let targetGlyph = getTargetGlyph();
+
+    if (targetGlyph === GLYPH.empty_glyph) return;
+    let newGlyph = targetGlyph.copy();
     switch (arrange) {
         case ARRANGE.NONE:
             if (newGlyph.comp1 === null) return;
@@ -94,8 +110,8 @@ function changeArrangement(arrange) {
             if (newGlyph.comp1 === null) return;
             if (newGlyph.comp2 === null) {
                 newGlyph = new Glyph({
-                    comp1: currentGlyph.comp1,
-                    comp2: currentGlyph.comp1,
+                    comp1: newGlyph.comp1,
+                    comp2: newGlyph.comp1,
                 })
             };
             break;
@@ -123,47 +139,64 @@ function changeArrangement(arrange) {
             break;
     }
     newGlyph.arrangement = arrange;
-    currentGlyph = newGlyph;
+
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function reflectGlyph() {
-    if (currentGlyph === GLYPH.empty_glyph) return;
-    currentGlyph = currentGlyph.copy();
-    currentGlyph.reflect = !currentGlyph.reflect;
+    let targetGlyph = getTargetGlyph();
+
+    if (targetGlyph === GLYPH.empty_glyph) return;
+    let newGlyph = targetGlyph.copy();
+    newGlyph.reflect = !newGlyph.reflect;
+
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function rotateGlyph(rotation) {
-    if (currentGlyph === GLYPH.empty_glyph) return;
-    currentGlyph = currentGlyph.copy();
-    currentGlyph.rotation += rotation;
-    if (currentGlyph.rotation < 0) currentGlyph.rotation += 4;
-    if (currentGlyph.rotation > 3) currentGlyph.rotation -= 4;
+    let targetGlyph = getTargetGlyph();
+
+    if (targetGlyph === GLYPH.empty_glyph) return;
+    let newGlyph = targetGlyph.copy();
+    newGlyph.rotation += rotation;
+    if (newGlyph.rotation < 0) newGlyph.rotation += 4;
+    if (newGlyph.rotation > 3) newGlyph.rotation -= 4;
+
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function swapComp() {
-    let newGlyph = currentGlyph.copy();
+    let targetGlyph = getTargetGlyph();
+
+    let newGlyph = targetGlyph.copy();
     if (newGlyph.comp2 === null) return;
     if (newGlyph.arrange === ARRANGE.SHELF) return;
     let temp = newGlyph.comp1;
     newGlyph.comp1 = newGlyph.comp2;
     newGlyph.comp2 = temp;
-    currentGlyph = newGlyph;
+    
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function toggleSpace() {
-    let newGlyph = currentGlyph.copy();
+    let targetGlyph = getTargetGlyph();
+
+    let newGlyph = targetGlyph.copy();
     newGlyph.hasSpace = !newGlyph.hasSpace;
-    currentGlyph = newGlyph;
+    
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function modComp(num, x, y, s) {
-    if (currentGlyph.comp2 === null) return;
-    let newGlyph = currentGlyph.copy();
+    let targetGlyph = getTargetGlyph();
+
+    if (targetGlyph.comp2 === null) return;
+    let newGlyph = targetGlyph.copy();
     function rot() {
         [x, y] = [y, -x];
     }
@@ -174,28 +207,33 @@ function modComp(num, x, y, s) {
     target[0] += x;
     target[1] += y;
     target[2] += s;
-    currentGlyph = newGlyph;
+    
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function resetMod() {
-    if (currentGlyph.comp2 === null) return;
-    let newGlyph = currentGlyph.copy();
+    let targetGlyph = getTargetGlyph();
+
+    if (targetGlyph.comp2 === null) return;
+    let newGlyph = targetGlyph.copy();
     newGlyph.mod1 = [0, 0, 1];
     newGlyph.mod2 = [0, 0, 1];
-    currentGlyph = newGlyph;
+    
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
 
 function undo() {
     if (UNDO_HISTORY.length === 1) return;
     UNDO_HISTORY.pop();
-    currentGlyph = UNDO_HISTORY[UNDO_HISTORY.length - 1];
+    [currentGlyph, path] = UNDO_HISTORY[UNDO_HISTORY.length - 1];
     updateCurrentGlyph(true);
 }
 
 function clear() {
     currentGlyph = GLYPH.empty_glyph;
+    path = [];
     updateCurrentGlyph();
 }
 
@@ -211,6 +249,7 @@ async function importGlyph() {
         let str = await navigator.clipboard.readText();
         let newGlyph = Glyph.parse(str);
         currentGlyph = newGlyph;
+        path = [];
         updateCurrentGlyph();
     } catch(e) {
         notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
@@ -498,8 +537,37 @@ function fillTopBar() {
 
 function addOptions() {
     let cont = eid("modify_screen0");
-    let label = createGlyphElem([GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
+    let label = createGlyphElem([GLYPH.highlight, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
+    
+    let btn;
+    btn = createGlyphElem([GLYPH.first]);
+    btn.addEventListener("click", function(){
+        if (getTargetGlyph().comp1 === null) return;
+        path.push(0);
+        updateCurrentGlyph();
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.second]);
+    btn.addEventListener("click", function(){
+        if (getTargetGlyph().comp2 === null) return;
+        path.push(1);
+        updateCurrentGlyph();
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.exit]);
+    btn.addEventListener("click", function(){
+        if (path.length === 0) return;
+        path.pop();
+        updateCurrentGlyph();
+    })
+    cont.appendChild(btn);
+
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.radical, GLYPH.position, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+
     let btn_glyphs = [GLYPH.horizontal, GLYPH.vertical, GLYPH.inside, GLYPH.graphic, GLYPH[2], GLYPH[3], GLYPH[4], GLYPH.false]
     for (let i = 0; i < 8; i++) {
         ARRANGE_BTN[i] = createGlyphElem([btn_glyphs[i]]);
@@ -544,8 +612,6 @@ function addOptions() {
 
     label = createGlyphElem([GLYPH.modify, GLYPH.first, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
-
-    let btn;
 
     btn = createGlyphElem([GLYPH.left]);
     btn.addEventListener("click", function(){

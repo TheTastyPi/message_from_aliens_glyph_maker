@@ -676,7 +676,7 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
-    name: "out",
+    name: "contain",
     ...GLYPH.in,
     rotation: 2,
 })
@@ -1496,4 +1496,24 @@ new Glyph({
     comp1: GLYPH.false,
     comp2: GLYPH.game,
     arrangement: ARRANGE.CONTAIN,
+})
+
+new Glyph({
+    name: "highlight",
+    comp1: GLYPH.this,
+    comp2: GLYPH.limb,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "not_in",
+    comp1: GLYPH.in,
+    comp2: GLYPH.false,
+    arrangement: ARRANGE.CONTAIN,
+    mod2: [-0.25, 0, 1],
+})
+new Glyph({
+    name: "exit",
+    comp1: GLYPH.limb,
+    comp2: GLYPH.not_in,
+    arrangement: ARRANGE.VERTICAL,
 })
