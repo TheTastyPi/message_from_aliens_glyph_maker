@@ -266,8 +266,36 @@ async function importGlyph() {
         currentGlyph = newGlyph;
         path = [];
         updateCurrentGlyph();
-    } catch(e) {
+    } catch {
         notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
+    }
+}
+
+function save() {
+    let customs = CUSTOM_GLYPH.map((glyph) => glyph.toObj());
+    let obj = {
+        col: colors,
+        cus: customs,
+    }
+    let str = JSON.stringify(obj);
+    localStorage.setItem("MFAGMSave", str);
+}
+
+function load() {
+    try {
+        let obj = JSON.parse(localStorage.getItem("MFAGMSave"));
+        let {col, cus} = obj;
+        if (col) {
+            colors = col
+            updateColors();
+        }
+        if (cus) {
+            let customs = cus.map((glyph) => Glyph.unObj(glyph));
+            CUSTOM_GLYPH.splice(0, CUSTOM_GLYPH.length, ...customs);
+            updateCustomGlyphs();
+        }
+    } catch {
+        // whatever
     }
 }
 
@@ -311,23 +339,28 @@ function getPageMaxGlyph(dx=0, dy=0) {
     return pageWidth * pageHeight;
 }
 
-function resetColor() {
-    colors = {
-        bg: "rgb(0, 0, 0)",
-        line: "rgb(251, 230, 185)"
-    };
+function updateColors() {
     COLOR_INPUT[0].value = colors.line;
     document.documentElement.style.setProperty("--line_color", colors.line);
     COLOR_INPUT[1].value = colors.bg;
     document.documentElement.style.setProperty("--bg_color", colors.bg);
     updateGlyphColor();
+    save();
+}
+
+function resetColor() {
+    colors = {
+        bg: "rgb(0, 0, 0)",
+        line: "rgb(251, 230, 185)"
+    };
+    updateColors();
 }
 
 function updateGlyphColor() {
     updateCurrentGlyph()
     for (let i in GLYPH_ELEM) {
         let [ctx, glyphs] = GLYPH_ELEM[i];
-        ctx.clearRect(0, 0, GLYPH_SIZE, GLYPH_SIZE);
+        ctx.clearRect(0, 0, GLYPH_SIZE * glyphs.length, GLYPH_SIZE);
         drawGlyphElem(ctx, glyphs);
     }
 }
@@ -468,6 +501,7 @@ function updateCustomGlyphs() {
         list.appendChild(elem);
     }
     updatePageBtn();
+    save();
 }
 
 function notify(glyphs) {
@@ -753,8 +787,7 @@ function addOptions() {
     COLOR_INPUT[0].value = colors.line;
     COLOR_INPUT[0].addEventListener("input", function() {
         colors.line = COLOR_INPUT[0].value;
-        document.documentElement.style.setProperty("--line_color", colors.line);
-        updateGlyphColor();
+        updateColors();
     })
     cont.appendChild(COLOR_INPUT[0]);
 
@@ -770,8 +803,7 @@ function addOptions() {
     COLOR_INPUT[1].value = colors.bg;
     COLOR_INPUT[1].addEventListener("input", function() {
         colors.bg = COLOR_INPUT[1].value;
-        document.documentElement.style.setProperty("--bg_color", colors.bg);
-        updateGlyphColor();
+        updateColors();
     })
     cont.appendChild(COLOR_INPUT[1]);
     
@@ -789,11 +821,11 @@ function init() {
     fillTopBar();
     fillCustomGlyphControl();
     listRadicals();
-    updateCustomGlyphs();
     addOptions();
+    load();
     window.addEventListener("resize", function () {
         listRadicals();
-        updateCustomGlyphs()
+        updateCustomGlyphs();
     })
 }
 

@@ -410,17 +410,17 @@ class Glyph {
         if (root) ctx.stroke();
     }
 
-    #toObj() {
+    toObj() {
         if (this.isBasic) {
             return this.id;
         } else {
             let comp1 = this.comp1, comp2 = this.comp2, arrangement = this.arrangement,
                 mod1 = this.mod1, mod2 = this.mod2, reflect = this.reflect, rotation = this.rotation;
-            comp1 = comp1.#toObj();
+            comp1 = comp1.toObj();
             if (comp2 === null) {
                 comp2 = -1;
             } else {
-                comp2 = comp2.#toObj();
+                comp2 = comp2.toObj();
             }
             if (mod1[0] === 0 && mod1[1] === 0 && mod1[2] === 1) {
                 mod1 = -1;
@@ -461,21 +461,21 @@ class Glyph {
     }
 
     toString() {
-        return JSON.stringify(this.#toObj());
+        return JSON.stringify(this.toObj());
     }
 
-    static #unObj(obj) {
+    static unObj(obj) {
         if (typeof obj === "number") {
             return ALL_GLYPHS[obj];
         } else {
             if (obj.length === 3) obj.push(-1, -1);
             if (obj.length === 5) obj.push(0, 0);
             let [comp1, comp2, arrangement, mod1, mod2, reflect, rotation] = obj;
-            comp1 = this.#unObj(comp1);
+            comp1 = this.unObj(comp1);
             if (comp2 === -1) {
                 comp2 = null;
             } else {
-                comp2 = this.#unObj(comp2);
+                comp2 = this.unObj(comp2);
             }
             if (mod1 === -1) mod1 = [0, 0, 1];
             if (mod2 === -1) mod2 = [0, 0, 1];
@@ -493,6 +493,6 @@ class Glyph {
 
     static parse(str) {
         let obj = JSON.parse(str);
-        return this.#unObj(obj);
+        return this.unObj(obj);
     }
 }
