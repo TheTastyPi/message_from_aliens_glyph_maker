@@ -284,6 +284,7 @@ function save() {
 function load() {
     try {
         let obj = JSON.parse(localStorage.getItem("MFAGMSave"));
+        if (!obj) return;
         let {col, cus} = obj;
         if (col) {
             colors = col
