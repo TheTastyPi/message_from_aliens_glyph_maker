@@ -235,6 +235,18 @@ function getPageMaxGlyph(dx=0, dy=0) {
     return pageWidth * pageHeight;
 }
 
+function resetColor() {
+    colors = {
+        bg: "rgb(0, 0, 0)",
+        line: "rgb(251, 230, 185)"
+    };
+    COLOR_INPUT[0].value = colors.line;
+    document.documentElement.style.setProperty("--line_color", colors.line);
+    COLOR_INPUT[1].value = colors.bg;
+    document.documentElement.style.setProperty("--bg_color", colors.bg);
+    updateGlyphColor();
+}
+
 function updateGlyphColor() {
     updateCurrentGlyph()
     for (let i in GLYPH_ELEM) {
@@ -600,7 +612,7 @@ function addOptions() {
     COLOR_INPUT[0].addEventListener("input", function() {
         colors.line = COLOR_INPUT[0].value;
         document.documentElement.style.setProperty("--line_color", colors.line);
-        updateGlyphColor()
+        updateGlyphColor();
     })
     cont.appendChild(COLOR_INPUT[0]);
 
@@ -617,9 +629,17 @@ function addOptions() {
     COLOR_INPUT[1].addEventListener("input", function() {
         colors.bg = COLOR_INPUT[1].value;
         document.documentElement.style.setProperty("--bg_color", colors.bg);
-        updateGlyphColor()
+        updateGlyphColor();
     })
     cont.appendChild(COLOR_INPUT[1]);
+    
+    cont.appendChild(document.createElement("br"));
+
+    btn = createGlyphElem([GLYPH.undo, GLYPH.color]);
+    btn.addEventListener("click", function(){
+        resetColor();
+    })
+    cont.appendChild(btn);
 }
 
 function init() {
