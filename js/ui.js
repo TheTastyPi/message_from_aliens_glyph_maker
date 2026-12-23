@@ -85,10 +85,12 @@ function changeArrangement(arrange) {
     if (currentGlyph === GLYPH.empty_glyph) return;
     let newGlyph = currentGlyph.copy();
     switch (arrange) {
+        case ARRANGE.NONE:
+            if (newGlyph.comp1 === null) return;
+            break;
         case ARRANGE.HORIZONTAL:
         case ARRANGE.VERTICAL:
         case ARRANGE.CONTAIN:
-        case ARRANGE.NONE:
             if (newGlyph.comp1 === null) return;
             if (newGlyph.comp2 === null) {
                 newGlyph = new Glyph({
@@ -195,6 +197,24 @@ function undo() {
 function clear() {
     currentGlyph = GLYPH.empty_glyph;
     updateCurrentGlyph();
+}
+
+async function exportGlyph() {
+    if (currentGlyph === GLYPH.empty_glyph) return;
+    let str = currentGlyph.toString();
+    await navigator.clipboard.writeText(str);
+    notify([GLYPH.word, GLYPH.is, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
+}
+
+async function importGlyph() {
+    try {
+        let str = await navigator.clipboard.readText();
+        let newGlyph = Glyph.parse(str);
+        currentGlyph = newGlyph;
+        updateCurrentGlyph();
+    } catch(e) {
+        notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
+    }
 }
 
 function updatePageBtn() {
@@ -405,24 +425,6 @@ function notify(glyphs) {
         cont.replaceChildren();
         notificationTimeoutID = null;
     }, 2000);
-}
-
-async function exportGlyph() {
-    if (currentGlyph === GLYPH.empty_glyph) return;
-    let str = currentGlyph.toString();
-    await navigator.clipboard.writeText(str);
-    notify([GLYPH.word, GLYPH.is, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
-}
-
-async function importGlyph() {
-    try {
-        let str = await navigator.clipboard.readText();
-        let newGlyph = Glyph.parse(str);
-        currentGlyph = newGlyph;
-        updateCurrentGlyph();
-    } catch(e) {
-        notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
-    }
 }
 
 function writeTitle() {

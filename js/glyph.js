@@ -79,7 +79,15 @@ class Glyph {
     }
 
     copy() {
-        let newGlyph = new Glyph(this);
+        if (this.isBasic) {
+            let newGlyph = new Glyph({
+                comp1: this,
+                comp2: null,
+                arrangement: ARRANGE.NONE,
+            });
+            return newGlyph;
+        }
+        let newGlyph = new Glyph({...this});
         newGlyph.mod1 = [...this.mod1];
         newGlyph.mod2 = [...this.mod2];
         return newGlyph;
@@ -264,6 +272,10 @@ class Glyph {
         let [width1, height1, width2, height2] = this.#getCompDim();
         let newX1 = (1 - width1) / 2;
         let newY1 = (1 - height1) / 2;
+        if (this.comp2 === null) {
+            this.positions = [[0, newX1, newY1, 1]];
+            return;
+        }
         let newX2 = (1 - width2) / 2;
         let newY2 = (1 - height2) / 2;
         this.positions = [[0, newX1, newY1, 1], [1, newX2, newY2, 1]];
@@ -370,7 +382,7 @@ class Glyph {
             return this.id;
         } else {
             let comp1 = this.comp1, comp2 = this.comp2, arrangement = this.arrangement,
-                mod1 = this.mod1, mod2 = this.mod2;
+                mod1 = this.mod1, mod2 = this.mod2, reflect = this.reflect, rotation = this.rotation;
             comp1 = comp1.#toObj();
             if (comp2 === null) {
                 comp2 = -1;
@@ -383,12 +395,34 @@ class Glyph {
             if (mod2[0] === 0 && mod2[1] === 0 && mod2[2] === 1) {
                 mod2 = -1;
             }
+            reflect = Number(reflect);
+            if (reflect === 0 && rotation === 0) {
+                if (mod1 === -1 && mod2 === -1) {
+                    if (arrangement === ARRANGE.NONE && comp2 === -1) {
+                        return comp1;
+                    }
+                    return [
+                        comp1,
+                        comp2,
+                        arrangement,
+                    ];
+                }
+                return [
+                    comp1,
+                    comp2,
+                    arrangement,
+                    mod1,
+                    mod2,
+                ];
+            }
             return [
                 comp1,
                 comp2,
                 arrangement,
                 mod1,
                 mod2,
+                reflect,
+                rotation,
             ];
         }
     }
@@ -401,7 +435,9 @@ class Glyph {
         if (typeof obj === "number") {
             return ALL_GLYPHS[obj];
         } else {
-            let [comp1, comp2, arrangement, mod1, mod2] = obj;
+            if (obj.length === 3) obj.push(-1, -1);
+            if (obj.length === 5) obj.push(0, 0);
+            let [comp1, comp2, arrangement, mod1, mod2, reflect, rotation] = obj;
             comp1 = this.#unObj(comp1);
             if (comp2 === -1) {
                 comp2 = null;
@@ -416,6 +452,8 @@ class Glyph {
                 arrangement: arrangement,
                 mod1: mod1,
                 mod2: mod2,
+                reflect: Boolean(reflect),
+                rotation: rotation,
             })
         }
     }
