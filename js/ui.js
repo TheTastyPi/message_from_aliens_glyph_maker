@@ -196,9 +196,9 @@ function updateCustomGlyphs() {
     eid("custom_screens").replaceChildren();
     if (CUSTOM_GLYPH.length === 0) {
         let newPage = document.createElement("div");
-        newPage.id = "custom_screen" + page;
+        newPage.id = "custom_screen0";
         newPage.classList.add("main_screen_right");
-        if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
+        if (0 !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
         eid("custom_screens").appendChild(newPage);
         MAX_PAGE[1] = 0;
     }

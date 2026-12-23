@@ -67,18 +67,16 @@ class Glyph {
     }
 
     getCompDim() {
+        let width1 = this.comp1.width * this.mod1[2];
+        let width2 = this.comp2.width * this.mod2[2];
+        let height1 = this.comp1.height * this.mod1[2];
+        let height2 = this.comp2.height * this.mod2[2];
+        if (this.comp1.rotation % 2 === 1) [width1, height1] = [height1, width1];
+        if (this.comp2.rotation % 2 === 1) [width2, height2] = [height2, width2];
         if (this.comp2 === null) {
-            return [
-                this.comp1.width * this.mod1[2],
-                this.comp1.height * this.mod1[2]
-            ];
+            return [width1, height1];
         }
-        return [
-            this.comp1.width * this.mod1[2],
-            this.comp1.height * this.mod1[2],
-            this.comp2.width * this.mod2[2],
-            this.comp2.height * this.mod2[2]
-        ];
+        return [width1, height1, width2, height2];
     }
 
     copy() {
