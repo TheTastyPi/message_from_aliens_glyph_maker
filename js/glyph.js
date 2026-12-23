@@ -369,12 +369,26 @@ class Glyph {
         if (this.isBasic) {
             return this.id;
         } else {
+            let comp1 = this.comp1, comp2 = this.comp2, arrangement = this.arrangement,
+                mod1 = this.mod1, mod2 = this.mod2;
+            comp1 = comp1.#toObj();
+            if (comp2 === null) {
+                comp2 = -1;
+            } else {
+                comp2 = comp2.#toObj();
+            }
+            if (mod1[0] === 0 && mod1[1] === 0 && mod1[2] === 1) {
+                mod1 = -1;
+            }
+            if (mod2[0] === 0 && mod2[1] === 0 && mod2[2] === 1) {
+                mod2 = -1;
+            }
             return [
-                this.comp1.#toObj(),
-                this.comp2.#toObj(),
-                this.arrangement,
-                this.mod1,
-                this.mod2,
+                comp1,
+                comp2,
+                arrangement,
+                mod1,
+                mod2,
             ];
         }
     }
@@ -388,9 +402,17 @@ class Glyph {
             return ALL_GLYPHS[obj];
         } else {
             let [comp1, comp2, arrangement, mod1, mod2] = obj;
+            comp1 = this.#unObj(comp1);
+            if (comp2 === -1) {
+                comp2 = null;
+            } else {
+                comp2 = this.#unObj(comp2);
+            }
+            if (mod1 === -1) mod1 = [0, 0, 1];
+            if (mod2 === -1) mod2 = [0, 0, 1];
             return new Glyph({
-                comp1: this.#unObj(comp1),
-                comp2: this.#unObj(comp2),
+                comp1: comp1,
+                comp2: comp2,
                 arrangement: arrangement,
                 mod1: mod1,
                 mod2: mod2,
