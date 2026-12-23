@@ -56,7 +56,7 @@ function updateCurrentGlyph(undo = false) {
     if (!undo) UNDO_HISTORY.push([currentGlyph, path]);
 }
 
-function addGlyph(glyph) {
+function addComp(glyph) {
     let targetGlyph = getTargetGlyph();
     let newGlyph;
     
@@ -91,6 +91,21 @@ function addGlyph(glyph) {
         });
     }
 
+    currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
+    updateCurrentGlyph();
+}
+
+function removeComp(num) {
+    let targetGlyph = getTargetGlyph();
+    let newGlyph;
+
+    if (targetGlyph.comp1 === null || targetGlyph.comp2 === null) return;
+    if (num === 0) {
+        newGlyph = targetGlyph.comp2.copy();
+    } else {
+        newGlyph = targetGlyph.comp1.copy();
+    }
+    
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
 }
@@ -343,7 +358,7 @@ function listRadicals() {
     for (let i = 0; i < RADICALS.length; i++) {
         let elem = createGlyphElem([RADICALS[i]]);
         elem.addEventListener("click", function() {
-            addGlyph(RADICALS[i]);
+            addComp(RADICALS[i]);
         })
         let page = Math.floor(i / getPageMaxGlyph());
         if (Math.floor(i / getPageMaxGlyph()) === i / getPageMaxGlyph()) {
@@ -370,7 +385,7 @@ function addCustom() {
 function customGlyphAction(i) {
     switch (customGlyphMode) {
         case 0:
-            addGlyph(CUSTOM_GLYPH[i]);
+            addComp(CUSTOM_GLYPH[i]);
             break;
         case 1:
             if (i === 0) return;
@@ -544,6 +559,7 @@ function addOptions() {
     btn = createGlyphElem([GLYPH.first]);
     btn.addEventListener("click", function(){
         if (getTargetGlyph().comp1 === null) return;
+        if (getTargetGlyph().comp2 === null && getTargetGlyph().arrangement === ARRANGE.NONE) return;
         path.push(0);
         updateCurrentGlyph();
     })
@@ -560,6 +576,22 @@ function addOptions() {
         if (path.length === 0) return;
         path.pop();
         updateCurrentGlyph();
+    })
+    cont.appendChild(btn);
+
+    cont.appendChild(document.createElement("br"));
+
+    label = createGlyphElem([GLYPH.erase, GLYPH.radical, GLYPH.empty_glyph]);
+    cont.appendChild(label);
+    
+    btn = createGlyphElem([GLYPH.first]);
+    btn.addEventListener("click", function(){
+        removeComp(0);
+    })
+    cont.appendChild(btn);
+    btn = createGlyphElem([GLYPH.second]);
+    btn.addEventListener("click", function(){
+        removeComp(1);
     })
     cont.appendChild(btn);
 
