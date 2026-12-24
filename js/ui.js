@@ -222,6 +222,7 @@ function modComp(num, x, y, s) {
     target[0] += x;
     target[1] += y;
     target[2] += s;
+    for (let i in target) target[i] = Math.round(target[i] * 100) / 100;
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
     updateCurrentGlyph();
