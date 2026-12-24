@@ -290,7 +290,7 @@ class Glyph {
         let scale = 1 / (2 + space);
         let newX2 = (1 + space) * scale;
         let newX3 = (0.5 + space/2) * scale;
-        let newY = (height + space) * scale
+        let newY = (1 + space) * scale
         this.positions = [[0, 0, newY, scale], [0, newX2, newY, scale], [0, newX3, 0, scale]];
     }
 
@@ -299,7 +299,7 @@ class Glyph {
         let space = (this.hasSpace ? SPACE : 0);
         let scale = 1 / (2 + space);
         let newX = (1 + space) * scale;
-        let newY = (height + space) * scale
+        let newY = (1 + space) * scale
         this.positions = [[0, 0, 0, scale], [0, newX, 0, scale], [0, 0, newY, scale], [0, newX, newY, scale]];
     }
 
