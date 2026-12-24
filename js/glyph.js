@@ -175,9 +175,11 @@ class Glyph {
             if (num === 0) {
                 width = this.comp1.width * s;
                 height = this.comp1.height * s;
+                if (this.comp1.rotation % 2 === 1) [width, height] = [height, width];
             } else {
                 width = this.comp2.width * s;
                 height = this.comp2.height * s;
+                if (this.comp2.rotation % 2 === 1) [width, height] = [height, width];
             }
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
@@ -330,9 +332,11 @@ class Glyph {
         if (num === 0) {
             width = this.comp1.width;
             height = this.comp1.height;
+            if (this.comp1.rotation % 2 === 1) [width, height] = [height, width];
         } else {
             width = this.comp2.width;
             height = this.comp2.height;
+            if (this.comp2.rotation % 2 === 1) [width, height] = [height, width];
         }
         for (let i = 0; i < rotation; i++) {
             [x, y] = [y, (i % 2 === 0 ? this.width : this.height)-x];
