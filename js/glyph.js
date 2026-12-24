@@ -434,37 +434,7 @@ class Glyph {
             }
             reflect = Number(reflect);
             hasSpace = Number(hasSpace);
-            if (hasSpace === 1) {
-                if (reflect === 0 && rotation === 0) {
-                    if (mod1 === -1 && mod2 === -1) {
-                        if (arrangement === ARRANGE.NONE && comp2 === -1) {
-                            return comp1;
-                        }
-                        return [
-                            comp1,
-                            comp2,
-                            arrangement,
-                        ];
-                    }
-                    return [
-                        comp1,
-                        comp2,
-                        arrangement,
-                        mod1,
-                        mod2,
-                    ];
-                }
-                return [
-                    comp1,
-                    comp2,
-                    arrangement,
-                    mod1,
-                    mod2,
-                    reflect,
-                    rotation,
-                ];
-            }
-            return [
+            let obj = [
                 comp1,
                 comp2,
                 arrangement,
@@ -474,6 +444,23 @@ class Glyph {
                 rotation,
                 hasSpace,
             ];
+            if (hasSpace === 1) {
+                obj.splice(-1);
+            } else {
+                return obj;
+            }
+            if (reflect === 0 && rotation === 0) {
+                obj.splice(-2);
+            } else {
+                return obj;
+            }
+            if (mod1 === -1 && mod2 === -1) {
+                obj.splice(-2);
+            } else {
+                return obj;
+            }
+            if (arrangement === ARRANGE.NONE && comp2 === -1) obj = obj[0];
+            return obj;
         }
     }
 
