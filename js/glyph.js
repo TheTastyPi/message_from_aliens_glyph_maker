@@ -419,7 +419,7 @@ class Glyph {
             return this.id;
         } else {
             let comp1 = this.comp1, comp2 = this.comp2, arrangement = this.arrangement,
-                mod1 = this.mod1, mod2 = this.mod2, reflect = this.reflect, rotation = this.rotation;
+                mod1 = this.mod1, mod2 = this.mod2, reflect = this.reflect, rotation = this.rotation, hasSpace = this.hasSpace;
             comp1 = comp1.toObj();
             if (comp2 === null) {
                 comp2 = -1;
@@ -433,15 +433,25 @@ class Glyph {
                 mod2 = -1;
             }
             reflect = Number(reflect);
-            if (reflect === 0 && rotation === 0) {
-                if (mod1 === -1 && mod2 === -1) {
-                    if (arrangement === ARRANGE.NONE && comp2 === -1) {
-                        return comp1;
+            hasSpace = Number(hasSpace);
+            if (hasSpace === 1) {
+                if (reflect === 0 && rotation === 0) {
+                    if (mod1 === -1 && mod2 === -1) {
+                        if (arrangement === ARRANGE.NONE && comp2 === -1) {
+                            return comp1;
+                        }
+                        return [
+                            comp1,
+                            comp2,
+                            arrangement,
+                        ];
                     }
                     return [
                         comp1,
                         comp2,
                         arrangement,
+                        mod1,
+                        mod2,
                     ];
                 }
                 return [
@@ -450,6 +460,8 @@ class Glyph {
                     arrangement,
                     mod1,
                     mod2,
+                    reflect,
+                    rotation,
                 ];
             }
             return [
@@ -460,6 +472,7 @@ class Glyph {
                 mod2,
                 reflect,
                 rotation,
+                hasSpace,
             ];
         }
     }
@@ -474,7 +487,8 @@ class Glyph {
         } else {
             if (obj.length === 3) obj.push(-1, -1);
             if (obj.length === 5) obj.push(0, 0);
-            let [comp1, comp2, arrangement, mod1, mod2, reflect, rotation] = obj;
+            if (obj.length === 7) obj.push(1);
+            let [comp1, comp2, arrangement, mod1, mod2, reflect, rotation, hasSpace] = obj;
             comp1 = this.unObj(comp1);
             if (comp2 === -1) {
                 comp2 = null;
@@ -491,6 +505,7 @@ class Glyph {
                 mod2: mod2,
                 reflect: Boolean(reflect),
                 rotation: rotation,
+                hasSpace: Boolean(hasSpace),
             })
         }
     }
