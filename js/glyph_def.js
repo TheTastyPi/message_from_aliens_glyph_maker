@@ -1549,3 +1549,10 @@ new Glyph({
     comp2: GLYPH.alien,
     arrangement: ARRANGE.SHELF,
 })
+
+new Glyph({
+    name: "replace",
+    comp1: GLYPH.change,
+    comp2: GLYPH[1],
+    arrangement: ARRANGE.HORIZONTAL,
+})

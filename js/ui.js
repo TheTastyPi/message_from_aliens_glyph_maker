@@ -616,6 +616,10 @@ function customGlyphAction(i) {
             CUSTOM_GLYPH.splice(i, 1);
             updateCustomGlyphs();
             break;
+        case 4:
+            CUSTOM_GLYPH.splice(i, 1, currentGlyph.copy());
+            updateCustomGlyphs();
+            break;
     }
 }
 
@@ -652,6 +656,12 @@ function fillCustomGlyphControl() {
         switchCustomGlyphControlMode(3);
     })
     cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[3]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[4] = createGlyphElem([GLYPH.replace]);
+    CUSTOM_GLYPH_CONTROL_BTN[4].addEventListener("click", function(){
+        switchCustomGlyphControlMode(4);
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[4]);
 }
 
 function updateCustomGlyphs() {
@@ -757,6 +767,10 @@ function messageAction(i) {
             storedMessage.splice(i, 1);
             updateStoredMessage();
             break;
+        case 4:
+            storedMessage.splice(i, 1, [...currentMessage]);
+            updateStoredMessage();
+            break;
     }
 }
 
@@ -769,7 +783,7 @@ function switchMessageControlMode(mode) {
 function fillMessageControl() {
     let cont = eid("message_screens_control");
 
-    MESSAGE_CONTROL_BTN[0] = createGlyphElem([GLYPH.enter]);
+    MESSAGE_CONTROL_BTN[0] = createGlyphElem([GLYPH.recreation]);
     MESSAGE_CONTROL_BTN[0].addEventListener("click", function(){
         switchMessageControlMode(0);
     })
@@ -793,6 +807,12 @@ function fillMessageControl() {
         switchMessageControlMode(3);
     })
     cont.appendChild(MESSAGE_CONTROL_BTN[3]);
+
+    MESSAGE_CONTROL_BTN[4] = createGlyphElem([GLYPH.replace]);
+    MESSAGE_CONTROL_BTN[4].addEventListener("click", function(){
+        switchMessageControlMode(4);
+    })
+    cont.appendChild(MESSAGE_CONTROL_BTN[4]);
 }
 
 function updateUI() {
