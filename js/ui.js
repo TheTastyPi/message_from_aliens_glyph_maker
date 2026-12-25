@@ -26,6 +26,8 @@ const COLOR_INPUT = [];
 
 const UNDO_HISTORY = [[GLYPH.empty_glyph, []]];
 const MSG_UNDO_HISTORY = [[[], 0]];
+const CUSTOM_GLYPH_UNDO_HISTORY = [[]];
+const MESSAGE_UNDO_HISTORY = [[]];
 
 const CUSTOM_GLYPH = [];
 
@@ -52,7 +54,7 @@ function getTargetGlyph() {
     return currentGlyph.getSubGlyph(path);
 }
 
-function updateCurrentGlyph(noRecord = false) {
+function updateCurrentGlyph(record = false) {
     let targetGlyph = getTargetGlyph();
 
     MAIN_CTX.clearRect(0, 0, MAIN_CANVAS.width, MAIN_CANVAS.height);
@@ -68,7 +70,7 @@ function updateCurrentGlyph(noRecord = false) {
     } else {
         ARRANGE_MOD_BTN.space.classList.remove("highlight");
     }
-    if (!noRecord) UNDO_HISTORY.push([currentGlyph, path]);
+    if (record) UNDO_HISTORY.push([currentGlyph, path]);
 }
 
 function drawCursor(ctx, x) {
@@ -83,7 +85,7 @@ function drawCursor(ctx, x) {
     ctx.globalAlpha = 1;
 }
 
-function updateCurrentMessage(noRecord = false) {
+function updateCurrentMessage(record = false) {
     let cont = eid("message");
     cont.replaceChildren();
 
@@ -135,7 +137,7 @@ function updateCurrentMessage(noRecord = false) {
     }
     updateMsgPageBtn();
 
-    if (!noRecord) MSG_UNDO_HISTORY.push([[...currentMessage], prevMsgCursor]);
+    if (record) MSG_UNDO_HISTORY.push([[...currentMessage], prevMsgCursor]);
 }
 
 function addComp(glyph) {
@@ -143,7 +145,7 @@ function addComp(glyph) {
         currentMessage.splice(msgCursor, 0, glyph);
         prevMsgCursor = msgCursor;
         msgCursor++;
-        updateCurrentMessage();
+        updateCurrentMessage(true);
         return;
     }
 
@@ -171,7 +173,7 @@ function addComp(glyph) {
                 break;
         }
         changeArrangement(nextArrange)
-        updateCurrentGlyph();
+        updateCurrentGlyph(true);
         return;
     } else {
         newGlyph = new Glyph({
@@ -182,7 +184,7 @@ function addComp(glyph) {
     }
 
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function removeComp(num) {
@@ -197,7 +199,7 @@ function removeComp(num) {
     }
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function changeArrangement(arrange) {
@@ -246,7 +248,7 @@ function changeArrangement(arrange) {
     newGlyph.arrangement = arrange;
 
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function reflectGlyph() {
@@ -257,7 +259,7 @@ function reflectGlyph() {
     newGlyph.reflect = !newGlyph.reflect;
 
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function rotateGlyph(rotation) {
@@ -270,7 +272,7 @@ function rotateGlyph(rotation) {
     if (newGlyph.rotation > 3) newGlyph.rotation -= 4;
 
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function swapComp() {
@@ -284,7 +286,7 @@ function swapComp() {
     newGlyph.comp2 = temp;
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function toggleSpace() {
@@ -294,7 +296,7 @@ function toggleSpace() {
     newGlyph.hasSpace = !newGlyph.hasSpace;
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function modComp(num, x, y, s) {
@@ -315,7 +317,7 @@ function modComp(num, x, y, s) {
     for (let i in target) target[i] = Math.round(target[i] * 100) / 100;
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function resetMod() {
@@ -327,7 +329,7 @@ function resetMod() {
     newGlyph.mod2 = [0, 0, 1];
     
     currentGlyph = currentGlyph.setSubGlyph(newGlyph, path);
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function undo() {
@@ -336,13 +338,13 @@ function undo() {
         let [, newCursor] = MSG_UNDO_HISTORY.pop();
         [currentMessage, ] = MSG_UNDO_HISTORY[MSG_UNDO_HISTORY.length - 1];
         msgCursor = newCursor;
-        updateCurrentMessage(true);
+        updateCurrentMessage();
         return;
     }
     if (UNDO_HISTORY.length === 1) return;
     UNDO_HISTORY.pop();
     [currentGlyph, path] = UNDO_HISTORY[UNDO_HISTORY.length - 1];
-    updateCurrentGlyph(true);
+    updateCurrentGlyph();
 }
 
 function clear() {
@@ -351,12 +353,12 @@ function clear() {
         currentMessage.splice(msgCursor-1, 1);
         prevMsgCursor = msgCursor;
         msgCursor--;
-        updateCurrentMessage();
+        updateCurrentMessage(true);
         return;
     }
     currentGlyph = GLYPH.empty_glyph;
     path = [];
-    updateCurrentGlyph();
+    updateCurrentGlyph(true);
 }
 
 function msgToObj(msg) {
@@ -393,7 +395,7 @@ async function importGlyph() {
         try {
             let str = await navigator.clipboard.readText();
             currentMessage = msgUnObj(JSON.parse(str));
-            updateCurrentMessage();
+            updateCurrentMessage(true);
         } catch {
             notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
         }
@@ -404,7 +406,7 @@ async function importGlyph() {
         let newGlyph = Glyph.parse(str);
         currentGlyph = newGlyph;
         path = [];
-        updateCurrentGlyph();
+        updateCurrentGlyph(true);
     } catch {
         notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
     }
@@ -434,11 +436,13 @@ function load() {
         if (cus) {
             let customs = cus.map(glyph => Glyph.unObj(glyph));
             CUSTOM_GLYPH.splice(0, CUSTOM_GLYPH.length, ...customs);
+            CUSTOM_GLYPH_UNDO_HISTORY.splice(0, CUSTOM_GLYPH_UNDO_HISTORY.length, [...CUSTOM_GLYPH]);
             updateCustomGlyphs();
         }
         if (msg) {
             let messages = msg.map(msg => msgUnObj(msg));
             storedMessage = messages;
+            MESSAGE_UNDO_HISTORY.splice(0, MESSAGE_UNDO_HISTORY.length, [...storedMessage]);
             updateStoredMessage();
         }
     } catch {
@@ -533,7 +537,7 @@ function resetColor() {
 }
 
 function updateGlyphColor() {
-    updateCurrentGlyph()
+    updateCurrentGlyph();
     for (let i in GLYPH_ELEM) {
         let [ctx, glyphs] = GLYPH_ELEM[i];
         ctx.clearRect(0, 0, GLYPH_SIZE * glyphs.length, GLYPH_SIZE);
@@ -605,22 +609,30 @@ function customGlyphAction(i) {
         case 1:
             if (i === 0) return;
             [CUSTOM_GLYPH[i-1], CUSTOM_GLYPH[i]] = [CUSTOM_GLYPH[i], CUSTOM_GLYPH[i-1]];
-            updateCustomGlyphs();
+            updateCustomGlyphs(true);
             break;
         case 2:
             if (i === CUSTOM_GLYPH.length-1) return;
             [CUSTOM_GLYPH[i], CUSTOM_GLYPH[i+1]] = [CUSTOM_GLYPH[i+1], CUSTOM_GLYPH[i]];
-            updateCustomGlyphs();
+            updateCustomGlyphs(true);
             break;
         case 3:
             CUSTOM_GLYPH.splice(i, 1);
-            updateCustomGlyphs();
+            updateCustomGlyphs(true);
             break;
         case 4:
             CUSTOM_GLYPH.splice(i, 1, currentGlyph.copy());
-            updateCustomGlyphs();
+            updateCustomGlyphs(true);
             break;
     }
+}
+
+function undoCustomGlyphAction() {
+    if (CUSTOM_GLYPH_UNDO_HISTORY.length === 1) return;
+    CUSTOM_GLYPH_UNDO_HISTORY.pop();
+    newCus = CUSTOM_GLYPH_UNDO_HISTORY[CUSTOM_GLYPH_UNDO_HISTORY.length - 1];
+    CUSTOM_GLYPH.splice(0, CUSTOM_GLYPH.length, ...newCus);
+    updateCustomGlyphs();
 }
 
 function switchCustomGlyphControlMode(mode) {
@@ -662,9 +674,15 @@ function fillCustomGlyphControl() {
         switchCustomGlyphControlMode(4);
     })
     cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[4]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[5] = createGlyphElem([GLYPH.undo]);
+    CUSTOM_GLYPH_CONTROL_BTN[5].addEventListener("click", function(){
+        undoCustomGlyphAction();
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[5]);
 }
 
-function updateCustomGlyphs() {
+function updateCustomGlyphs(record = false) {
     eid("custom_screens_content").replaceChildren();
     if (CUSTOM_GLYPH.length === 0) {
         let newPage = document.createElement("div");
@@ -695,6 +713,7 @@ function updateCustomGlyphs() {
         eid("custom_screen" + currentPage).classList.remove("hidden");
     }
     updatePageBtn();
+    if (record) CUSTOM_GLYPH_UNDO_HISTORY.push([...CUSTOM_GLYPH]);
     save();
 }
 
@@ -705,7 +724,7 @@ function getTitle(glyphs) {
     return glyphs.slice(0, end);
 }
 
-function updateStoredMessage() {
+function updateStoredMessage(record) {
     eid("message_screens_content").replaceChildren();
     if (storedMessage.length === 0) {
         let newPage = document.createElement("div");
@@ -742,42 +761,51 @@ function updateStoredMessage() {
         eid("message_screen" + currentPage).classList.remove("hidden");
     }
     updatePageBtn();
+    if (record) MESSAGE_UNDO_HISTORY.push([...storedMessage]);
     save();
 }
 
+function undoMessageAction() {
+    if (MESSAGE_UNDO_HISTORY.length === 1) return;
+    MESSAGE_UNDO_HISTORY.pop();
+    newMsg = MESSAGE_UNDO_HISTORY[MESSAGE_UNDO_HISTORY.length - 1];
+    storedMessage = newMsg;
+    updateStoredMessage();
+}
+
 function messageAction(i) {
-    switch (customGlyphMode) {
+    switch (messageMode) {
         case 0:
             currentMessage = [...storedMessage[i]];
             prevMsgCursor = msgCursor;
             msgCursor = currentMessage.length;
-            updateCurrentMessage();
+            updateCurrentMessage(true);
             break;
         case 1:
             if (i === 0) return;
             [storedMessage[i-1], storedMessage[i]] = [storedMessage[i], storedMessage[i-1]];
-            updateStoredMessage();
+            updateStoredMessage(true);
             break;
         case 2:
             if (i === storedMessage.length-1) return;
             [storedMessage[i], storedMessage[i+1]] = [storedMessage[i+1], storedMessage[i]];
-            updateStoredMessage();
+            updateStoredMessage(true);
             break;
         case 3:
             storedMessage.splice(i, 1);
-            updateStoredMessage();
+            updateStoredMessage(true);
             break;
         case 4:
             storedMessage.splice(i, 1, [...currentMessage]);
-            updateStoredMessage();
+            updateStoredMessage(true);
             break;
     }
 }
 
 function switchMessageControlMode(mode) {
-    MESSAGE_CONTROL_BTN[customGlyphMode].classList.remove("highlight");
+    MESSAGE_CONTROL_BTN[messageMode].classList.remove("highlight");
     MESSAGE_CONTROL_BTN[mode].classList.add("highlight");
-    customGlyphMode = mode;
+    messageMode = mode;
 }
 
 function fillMessageControl() {
@@ -813,6 +841,12 @@ function fillMessageControl() {
         switchMessageControlMode(4);
     })
     cont.appendChild(MESSAGE_CONTROL_BTN[4]);
+
+    CUSTOM_GLYPH_CONTROL_BTN[5] = createGlyphElem([GLYPH.undo]);
+    CUSTOM_GLYPH_CONTROL_BTN[5].addEventListener("click", function(){
+        undoMessageAction();
+    })
+    cont.appendChild(CUSTOM_GLYPH_CONTROL_BTN[5]);
 }
 
 function updateUI() {
@@ -937,7 +971,7 @@ function fillTopBar() {
         currentMessage.splice(msgCursor, 0, null);
         prevMsgCursor = msgCursor;
         msgCursor++;
-        updateCurrentMessage();
+        updateCurrentMessage(true);
     });
     cont.appendChild(temp);
 
@@ -947,7 +981,7 @@ function fillTopBar() {
         currentMessage.splice(msgCursor, 0, GLYPH.empty_glyph);
         prevMsgCursor = msgCursor;
         msgCursor++;
-        updateCurrentMessage();
+        updateCurrentMessage(true);
     });
     cont.appendChild(temp);
 
@@ -957,7 +991,7 @@ function fillTopBar() {
         currentMessage = [];
         prevMsgCursor = msgCursor;
         msgCursor = 0;
-        updateCurrentMessage();
+        updateCurrentMessage(true);
     });
     cont.appendChild(temp);
 
@@ -984,21 +1018,21 @@ function addOptions() {
         if (getTargetGlyph().comp1 === null) return;
         if (getTargetGlyph().comp2 === null && getTargetGlyph().arrangement === ARRANGE.NONE) return;
         path.push(0);
-        updateCurrentGlyph();
+        updateCurrentGlyph(true);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.second]);
     btn.addEventListener("click", function(){
         if (getTargetGlyph().comp2 === null) return;
         path.push(1);
-        updateCurrentGlyph();
+        updateCurrentGlyph(true);
     })
     cont.appendChild(btn);
     btn = createGlyphElem([GLYPH.exit]);
     btn.addEventListener("click", function(){
         if (path.length === 0) return;
         path.pop();
-        updateCurrentGlyph();
+        updateCurrentGlyph(true);
     })
     cont.appendChild(btn);
 
@@ -1213,13 +1247,13 @@ function init() {
     listRadicals();
     addOptions();
     load();
-    updateCustomGlyphs(true);
-    updateCurrentMessage(true);
+    updateCustomGlyphs();
+    updateCurrentMessage();
     updateStoredMessage();
     window.addEventListener("resize", function () {
         listRadicals();
-        updateCustomGlyphs(true);
-        updateCurrentMessage(true);
+        updateCustomGlyphs();
+        updateCurrentMessage();
         updateStoredMessage();
     })
     eid("notification").appendChild(EMPTY_GLYPH_ELEM);
