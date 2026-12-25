@@ -1499,8 +1499,8 @@ new Glyph({
 })
 
 new Glyph({
-    name: "highlight",
-    comp1: GLYPH.this,
+    name: "enter",
+    comp1: GLYPH.in,
     comp2: GLYPH.limb,
     arrangement: ARRANGE.VERTICAL,
 })
@@ -1516,4 +1516,30 @@ new Glyph({
     comp1: GLYPH.limb,
     comp2: GLYPH.not_in,
     arrangement: ARRANGE.VERTICAL,
+})
+
+new Glyph({
+    name: "message",
+    comp1: GLYPH.word,
+    arrangement: ARRANGE.TRIPLE,
+})
+new Glyph({
+    name: "line",
+    comp1: GLYPH.graphic,
+    comp2: GLYPH.line_radical,
+    arrangement: ARRANGE.SHELF,
+    mod2: [0, -0.1, 1],
+})
+new Glyph({
+    name: "lexical_line",
+    comp1: GLYPH.word,
+    comp2: GLYPH.line,
+    arrangement: ARRANGE.VERTICAL,
+})
+new Glyph({
+    name: "destroy",
+    comp1: GLYPH.object,
+    comp2: GLYPH.undo,
+    arrangement: ARRANGE.VERTICAL,
+    mod2: [0, 0, 0.5],
 })

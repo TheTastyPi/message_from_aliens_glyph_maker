@@ -7,13 +7,17 @@ const GLYPH_ELEM = [];
 const GLYPH_SIZE = 64;
 const GLYPH_PADDING = 7;
 
+const EMPTY_GLYPH_ELEM = createGlyphElem([GLYPH.empty_glyph]);
 var notificationTimeoutID = null;
 
 const TAB_BTN = [];
-const TAB_ID = ["radical_screen", "custom_screen", "modify_screen"];
+const TAB_ID = ["radical_screen", "custom_screen", "modify_screen", "message_screen"];
 
 const CUSTOM_GLYPH_CONTROL_BTN = [];
 var customGlyphMode = 0;
+
+const MESSAGE_CONTROL_BTN = [];
+var messageMode = 0;
 
 const ARRANGE_BTN = [];
 const ARRANGE_MOD_BTN = {};
@@ -21,6 +25,7 @@ const PAGE_BTN = [];
 const COLOR_INPUT = [];
 
 const UNDO_HISTORY = [[GLYPH.empty_glyph, []]];
+const MSG_UNDO_HISTORY = [[[], 0]];
 
 const CUSTOM_GLYPH = [];
 
@@ -28,16 +33,26 @@ var modSize = 0.1;
 
 var currentTab = 0;
 var currentPage = 0;
-const MAX_PAGE = [0, 0, 1];
+const MAX_PAGE = [0, 0, 1, 0];
+
+var currentMsgPage = 0;
+var maxMsgPage = 0;
 
 var currentGlyph = GLYPH.empty_glyph;
 var path = [];
+
+var UIMode = 0;
+
+var currentMessage = [];
+var prevMsgCursor = 0;
+var msgCursor = 0;
+var storedMessage = [];
 
 function getTargetGlyph() {
     return currentGlyph.getSubGlyph(path);
 }
 
-function updateCurrentGlyph(undo = false) {
+function updateCurrentGlyph(noRecord = false) {
     let targetGlyph = getTargetGlyph();
 
     MAIN_CTX.clearRect(0, 0, MAIN_CANVAS.width, MAIN_CANVAS.height);
@@ -53,10 +68,85 @@ function updateCurrentGlyph(undo = false) {
     } else {
         ARRANGE_MOD_BTN.space.classList.remove("highlight");
     }
-    if (!undo) UNDO_HISTORY.push([currentGlyph, path]);
+    if (!noRecord) UNDO_HISTORY.push([currentGlyph, path]);
+}
+
+function drawCursor(ctx, x) {
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = LINE_WIDTH;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.5;
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, GLYPH_SIZE);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+
+function updateCurrentMessage(noRecord = false) {
+    let cont = eid("message");
+    cont.replaceChildren();
+
+    let pageCount = 0;
+    let newPage = document.createElement("div");
+    newPage.id = "message" + pageCount;
+    if (pageCount !== currentMsgPage) newPage.classList.add("hidden");
+    eid("message").appendChild(newPage);
+
+    let lineCount = 1;
+    let line = [];
+    for (let i = 0; i <= currentMessage.length; i++) {
+        let glyph = currentMessage[i]
+        if (line.length === getPageMaxColumn() || !glyph) {
+            let newLine = createGlyphElem(line, getPageMaxColumn());
+            let start = i - line.length;
+            newLine.addEventListener("click", function(e) {
+                let offset = Math.round(e.clientX / GLYPH_SIZE);
+                msgCursor = start + offset;
+                if (msgCursor > i) msgCursor = i;
+                updateCurrentMessage(true);
+            })
+            if (start <= msgCursor && msgCursor <= i) {
+                drawCursor(newLine.getContext("2d"), (msgCursor + line.length - i) * GLYPH_SIZE);
+            }
+            newPage.append(newLine);
+            if (lineCount === getPageMaxRow(-1)) {
+                pageCount++;
+                newPage = document.createElement("div");
+                newPage.id = "message" + pageCount;
+                if (pageCount !== currentMsgPage) newPage.classList.add("hidden");
+                eid("message").appendChild(newPage);
+            }
+            if (glyph === null) {
+                line = [];
+            } else {
+                line = [GLYPH.empty_glyph];
+            }
+            lineCount++;
+        }
+        if (!glyph) continue;
+        line.push(glyph);
+    }
+
+    maxMsgPage = pageCount;
+    if (currentPage > maxMsgPage) {
+        currentPage = maxMsgPage;
+        eid("message" + maxMsgPage).classList.remove("hidden");
+    }
+    updateMsgPageBtn();
+
+    if (!noRecord) MSG_UNDO_HISTORY.push([[...currentMessage], prevMsgCursor]);
 }
 
 function addComp(glyph) {
+    if (UIMode === 1) {
+        currentMessage.splice(msgCursor, 0, glyph);
+        prevMsgCursor = msgCursor;
+        msgCursor++;
+        updateCurrentMessage();
+        return;
+    }
+
     let targetGlyph = getTargetGlyph();
     let newGlyph;
     
@@ -241,6 +331,14 @@ function resetMod() {
 }
 
 function undo() {
+    if (UIMode === 1) {
+        if (MSG_UNDO_HISTORY.length === 1) return;
+        let [, newCursor] = MSG_UNDO_HISTORY.pop();
+        [currentMessage, ] = MSG_UNDO_HISTORY[MSG_UNDO_HISTORY.length - 1];
+        msgCursor = newCursor;
+        updateCurrentMessage(true);
+        return;
+    }
     if (UNDO_HISTORY.length === 1) return;
     UNDO_HISTORY.pop();
     [currentGlyph, path] = UNDO_HISTORY[UNDO_HISTORY.length - 1];
@@ -248,12 +346,42 @@ function undo() {
 }
 
 function clear() {
+    if (UIMode === 1) {
+        if (msgCursor === 0) return;
+        currentMessage.splice(msgCursor-1, 1);
+        prevMsgCursor = msgCursor;
+        msgCursor--;
+        updateCurrentMessage();
+        return;
+    }
     currentGlyph = GLYPH.empty_glyph;
     path = [];
     updateCurrentGlyph();
 }
 
+function msgToObj(msg) {
+    return msg.map(glyph => {
+        if (glyph === null) return -2;
+        if (glyph === GLYPH.empty_glyph) return -1;
+        return glyph.toObj();
+    });
+}
+
+function msgUnObj(obj) {
+    return obj.map(glyph => {
+        if (glyph === -2) return null;
+        if (glyph === -1) return GLYPH.empty_glyph;
+        return Glyph.unObj(glyph);
+    });
+}
+
 async function exportGlyph() {
+    if (UIMode === 1) {
+        let str = JSON.stringify(msgToObj(currentMessage));
+        await navigator.clipboard.writeText(str);
+        notify([GLYPH.message, GLYPH.is, GLYPH.in, GLYPH.imitate, GLYPH.de, GLYPH.storage]);
+        return;
+    }
     if (currentGlyph === GLYPH.empty_glyph) return;
     let str = currentGlyph.toString();
     await navigator.clipboard.writeText(str);
@@ -261,6 +389,16 @@ async function exportGlyph() {
 }
 
 async function importGlyph() {
+    if (UIMode === 1) {
+        try {
+            let str = await navigator.clipboard.readText();
+            currentMessage = msgUnObj(JSON.parse(str));
+            updateCurrentMessage();
+        } catch {
+            notify([GLYPH.recreation, GLYPH.is, GLYPH.fail, GLYPH.de]);
+        }
+        return;
+    }
     try {
         let str = await navigator.clipboard.readText();
         let newGlyph = Glyph.parse(str);
@@ -273,10 +411,12 @@ async function importGlyph() {
 }
 
 function save() {
-    let customs = CUSTOM_GLYPH.map((glyph) => glyph.toObj());
+    let customs = CUSTOM_GLYPH.map(glyph => glyph.toObj());
+    let messages = storedMessage.map(msg => msgToObj(msg));
     let obj = {
         col: colors,
         cus: customs,
+        msg: messages,
     }
     let str = JSON.stringify(obj);
     localStorage.setItem("MFAGMSave", str);
@@ -286,15 +426,20 @@ function load() {
     try {
         let obj = JSON.parse(localStorage.getItem("MFAGMSave"));
         if (!obj) return;
-        let {col, cus} = obj;
+        let {col, cus, msg} = obj;
         if (col) {
             colors = col
             updateColors();
         }
         if (cus) {
-            let customs = cus.map((glyph) => Glyph.unObj(glyph));
+            let customs = cus.map(glyph => Glyph.unObj(glyph));
             CUSTOM_GLYPH.splice(0, CUSTOM_GLYPH.length, ...customs);
             updateCustomGlyphs();
+        }
+        if (msg) {
+            let messages = msg.map(msg => msgUnObj(msg));
+            storedMessage = messages;
+            updateStoredMessage();
         }
     } catch {
         // whatever
@@ -303,16 +448,27 @@ function load() {
 
 function updatePageBtn() {
     if (currentPage === 0) {
-        PAGE_BTN[0].classList.remove("hidden");
-        PAGE_BTN[1].classList.add("hidden");
+        PAGE_BTN[0].classList.add("invis");
     } else {
-        PAGE_BTN[1].classList.remove("hidden");
-        PAGE_BTN[0].classList.add("hidden");
+        PAGE_BTN[0].classList.remove("invis");
     }
     if (currentPage === MAX_PAGE[currentTab]) {
-        PAGE_BTN[2].classList.add("hidden");
+        PAGE_BTN[1].classList.add("invis");
     } else {
-        PAGE_BTN[2].classList.remove("hidden");
+        PAGE_BTN[1].classList.remove("invis");
+    }
+}
+
+function updateMsgPageBtn() {
+    if (currentMsgPage === 0) {
+        eid("msg_page_left").classList.add("invis");
+    } else {
+        eid("msg_page_left").classList.remove("invis");
+    }
+    if (currentMsgPage === maxMsgPage) {
+        eid("msg_page_right").classList.add("invis");
+    } else {
+        eid("msg_page_right").classList.remove("invis");
     }
 }
 
@@ -329,10 +485,28 @@ function switchTab(tab) {
 }
 
 function changePage(dir) {
+    if (currentPage + dir > MAX_PAGE[currentTab] || currentPage + dir < 0) return;
     eid(TAB_ID[currentTab] + currentPage).classList.add("hidden");
     eid(TAB_ID[currentTab] + (currentPage + dir)).classList.remove("hidden");
     currentPage += dir;
     updatePageBtn();
+}
+
+function changeMsgPage(dir) {
+    if (currentMsgPage + dir > maxMsgPage || currentMsgPage + dir < 0) return;
+    eid("message" + currentMsgPage).classList.add("hidden");
+    eid("message" + (currentMsgPage + dir)).classList.remove("hidden");
+    currentMsgPage += dir;
+    updateMsgPageBtn();
+}
+
+
+function getPageMaxColumn(dx=0) {
+    return Math.floor(window.innerWidth / 2 / GLYPH_SIZE) + dx;
+}
+
+function getPageMaxRow(dy=0) {
+    return Math.floor(window.innerHeight / GLYPH_SIZE - 2) + dy;
 }
 
 function getPageMaxGlyph(dx=0, dy=0) {
@@ -378,9 +552,10 @@ function drawGlyphElem(ctx, glyphs) {
     }
 }
 
-function createGlyphElem(glyphs) {
+function createGlyphElem(glyphs, width = glyphs.length) {
+    if (glyphs.length === 0) glyphs = [GLYPH.empty_glyph];
     let elem = document.createElement("canvas");
-    elem.width = glyphs.length * GLYPH_SIZE;
+    elem.width = width * GLYPH_SIZE;
     elem.height = GLYPH_SIZE;
     let ctx = elem.getContext("2d");
     drawGlyphElem(ctx, glyphs)
@@ -399,7 +574,6 @@ function listRadicals() {
         if (Math.floor(i / getPageMaxGlyph()) === i / getPageMaxGlyph()) {
             let newPage = document.createElement("div");
             newPage.id = "radical_screen" + page;
-            newPage.classList.add("main_screen_right");
             if (page !== currentPage || currentTab !== 0) newPage.classList.add("hidden");
             eid("radical_screens").appendChild(newPage);
             MAX_PAGE[0] = page;
@@ -411,6 +585,12 @@ function listRadicals() {
 }
 
 function addCustom() {
+    if (UIMode === 1) {
+        storedMessage.push([...currentMessage]);
+        updateStoredMessage();
+        notify([GLYPH.message, GLYPH.is, GLYPH.in, GLYPH.message, GLYPH.de, GLYPH.page]);
+        return;
+    }
     if (currentGlyph === GLYPH.empty_glyph) return;
     CUSTOM_GLYPH.push(currentGlyph);
     updateCustomGlyphs()
@@ -479,7 +659,6 @@ function updateCustomGlyphs() {
     if (CUSTOM_GLYPH.length === 0) {
         let newPage = document.createElement("div");
         newPage.id = "custom_screen0";
-        newPage.classList.add("main_screen_right");
         if (0 !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
         eid("custom_screens_content").appendChild(newPage);
         MAX_PAGE[1] = 0;
@@ -494,7 +673,6 @@ function updateCustomGlyphs() {
         if (Math.floor(i / maxGlyph) === i / maxGlyph) {
             let newPage = document.createElement("div");
             newPage.id = "custom_screen" + page;
-            newPage.classList.add("main_screen_right");
             if (page !== currentPage || currentTab !== 1) newPage.classList.add("hidden");
             eid("custom_screens_content").appendChild(newPage);
             MAX_PAGE[1] = page;
@@ -502,8 +680,138 @@ function updateCustomGlyphs() {
         let list = eid("custom_screen" + page);
         list.appendChild(elem);
     }
+    if (currentTab === 1 && currentPage > MAX_PAGE[1]) {
+        currentPage = MAX_PAGE[1];
+        eid("custom_screen" + currentPage).classList.remove("hidden");
+    }
     updatePageBtn();
     save();
+}
+
+function getTitle(glyphs) {
+    let end = glyphs.findIndex((glyph) => glyph === null);
+    if (end === -1) end = glyphs.length;
+    if (end > getPageMaxColumn()) end = getPageMaxColumn();
+    return glyphs.slice(0, end);
+}
+
+function updateStoredMessage() {
+    eid("message_screens_content").replaceChildren();
+    if (storedMessage.length === 0) {
+        let newPage = document.createElement("div");
+        newPage.id = "message_screen0";
+        if (0 !== currentPage || currentTab !== 3) newPage.classList.add("hidden");
+        eid("message_screens_content").appendChild(newPage);
+        MAX_PAGE[3] = 0;
+    }
+    for (let i = 0; i < storedMessage.length; i++) {
+        let elem = createGlyphElem(getTitle(storedMessage[i]));
+        elem.addEventListener("click", function() {
+            messageAction(i);
+        })
+        elem.classList.add("underline");
+        let maxRow = getPageMaxRow(-1);
+        let page = Math.floor(i / maxRow);
+        if (Math.floor(i / maxRow) === i / maxRow) {
+            let newPage = document.createElement("div");
+            newPage.id = "message_screen" + page;
+            if (page !== currentPage || currentTab !== 3) newPage.classList.add("hidden");
+            eid("message_screens_content").appendChild(newPage);
+            MAX_PAGE[3] = page;
+        }
+        let list = eid("message_screen" + page);
+        if (Math.floor(i / maxRow) !== i / maxRow) {
+            list.appendChild(document.createElement("br"));
+        }
+        list.appendChild(elem);
+    }
+    if (currentTab === 3 && currentPage > MAX_PAGE[3]) {
+        currentPage = MAX_PAGE[3];
+        eid("message_screen" + currentPage).classList.remove("hidden");
+    }
+    updatePageBtn();
+    save();
+}
+
+function messageAction(i) {
+    switch (customGlyphMode) {
+        case 0:
+            currentMessage = storedMessage[i];
+            prevMsgCursor = msgCursor;
+            msgCursor = currentMessage.length;
+            updateCurrentMessage();
+            break;
+        case 1:
+            if (i === 0) return;
+            [storedMessage[i-1], storedMessage[i]] = [storedMessage[i], storedMessage[i-1]];
+            updateStoredMessage();
+            break;
+        case 2:
+            if (i === storedMessage.length-1) return;
+            [storedMessage[i], storedMessage[i+1]] = [storedMessage[i+1], storedMessage[i]];
+            updateStoredMessage();
+            break;
+        case 3:
+            storedMessage.splice(i, 1);
+            updateStoredMessage();
+            break;
+    }
+}
+
+function switchMessageControlMode(mode) {
+    MESSAGE_CONTROL_BTN[customGlyphMode].classList.remove("highlight");
+    MESSAGE_CONTROL_BTN[mode].classList.add("highlight");
+    customGlyphMode = mode;
+}
+
+function fillMessageControl() {
+    let cont = eid("message_screens_control");
+
+    MESSAGE_CONTROL_BTN[0] = createGlyphElem([GLYPH.enter]);
+    MESSAGE_CONTROL_BTN[0].addEventListener("click", function(){
+        switchMessageControlMode(0);
+    })
+    MESSAGE_CONTROL_BTN[0].classList.add("highlight");
+    cont.appendChild(MESSAGE_CONTROL_BTN[0]);
+
+    MESSAGE_CONTROL_BTN[1] = createGlyphElem([GLYPH.up]);
+    MESSAGE_CONTROL_BTN[1].addEventListener("click", function(){
+        switchMessageControlMode(1);
+    })
+    cont.appendChild(MESSAGE_CONTROL_BTN[1]);
+
+    MESSAGE_CONTROL_BTN[2] = createGlyphElem([GLYPH.down]);
+    MESSAGE_CONTROL_BTN[2].addEventListener("click", function(){
+        switchMessageControlMode(2);
+    })
+    cont.appendChild(MESSAGE_CONTROL_BTN[2]);
+
+    MESSAGE_CONTROL_BTN[3] = createGlyphElem([GLYPH.erase]);
+    MESSAGE_CONTROL_BTN[3].addEventListener("click", function(){
+        switchMessageControlMode(3);
+    })
+    cont.appendChild(MESSAGE_CONTROL_BTN[3]);
+}
+
+function updateUI() {
+    let glyphOnly = document.getElementsByClassName("glyph_only");
+    let messageOnly = document.getElementsByClassName("message_only")
+    if (UIMode === 0) {
+        for (let e of glyphOnly) e.classList.remove("hidden");
+        for (let e of messageOnly) e.classList.add("hidden");
+        eid("UIModeBtn").classList.remove("highlight");
+    } else {
+        for (let e of glyphOnly) e.classList.add("hidden");
+        for (let e of messageOnly) e.classList.remove("hidden");
+        eid("UIModeBtn").classList.add("highlight");
+    }
+}
+
+function switchUIMode() {
+    UIMode = 1 - UIMode;
+    if (currentTab === 2 && UIMode === 1) switchTab(0);
+    if (currentTab === 3 && UIMode === 0) switchTab(0);
+    updateUI();
 }
 
 function notify(glyphs) {
@@ -512,23 +820,53 @@ function notify(glyphs) {
     let msg = createGlyphElem(glyphs);
     cont.replaceChildren(msg);
     notificationTimeoutID = setTimeout(() => {
-        cont.replaceChildren();
+        cont.replaceChildren(EMPTY_GLYPH_ELEM);
         notificationTimeoutID = null;
     }, 2000);
 }
 
 function writeTitle() {
-    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.word, GLYPH.variant, GLYPH.tool, GLYPH.empty_glyph, GLYPH.empty_glyph, GLYPH.empty_glyph]);
-    eid("top_bar_left").appendChild(elem);
+    let cont = eid("top_bar_left");
+    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.tool, GLYPH.empty_glyph]);
+    cont.appendChild(elem);
+
+    elem = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph]);
+    elem.classList.add("glyph_only");
+    cont.appendChild(elem);
 
     let btn;
+    btn = createGlyphElem([GLYPH.prev_word]);
+    btn.id = "msg_page_left";
+    btn.classList.add("message_only");
+    btn.addEventListener("click", function() {
+        changeMsgPage(-1);
+    });
+    cont.appendChild(btn);
+
+    btn = createGlyphElem([GLYPH.next_word]);
+    btn.id = "msg_page_right";
+    btn.classList.add("message_only");
+    btn.addEventListener("click", function() {
+        changeMsgPage(1);
+    });
+    cont.appendChild(btn);
+
+    btn = createGlyphElem([GLYPH.message]);
+    btn.id = "UIModeBtn";
+    btn.addEventListener("click", switchUIMode);
+    cont.appendChild(btn);
+
+    btn = createGlyphElem([GLYPH.store]);
+    btn.addEventListener("click", addCustom);
+    cont.appendChild(btn);
+
     btn = createGlyphElem([GLYPH.template]);
     btn.addEventListener("click", exportGlyph);
-    eid("top_bar_left").appendChild(btn);
+    cont.appendChild(btn);
 
     btn = createGlyphElem([GLYPH.recreation]);
     btn.addEventListener("click", importGlyph);
-    eid("top_bar_left").appendChild(btn);
+    cont.appendChild(btn);
 }
 
 function fillTopBar() {
@@ -536,59 +874,86 @@ function fillTopBar() {
     TAB_BTN[0] = createGlyphElem([GLYPH.radical]);
     TAB_BTN[0].addEventListener("click", function(){
         switchTab(0);
-    })
+    });
     TAB_BTN[0].classList.add("highlight");
     cont.appendChild(TAB_BTN[0]);
     TAB_BTN[1] = createGlyphElem([GLYPH.variant]);
     TAB_BTN[1].addEventListener("click", function(){
         switchTab(1);
-    })
+    });
     cont.appendChild(TAB_BTN[1]);
     TAB_BTN[2] = createGlyphElem([GLYPH.modify]);
+    TAB_BTN[2].classList.add("glyph_only");
     TAB_BTN[2].addEventListener("click", function(){
         switchTab(2);
-    })
+    });
     cont.appendChild(TAB_BTN[2]);
+    TAB_BTN[3] = createGlyphElem([GLYPH.message]);
+    TAB_BTN[3].classList.add("message_only");
+    TAB_BTN[3].addEventListener("click", function(){
+        switchTab(3);
+    });
+    cont.appendChild(TAB_BTN[3]);
 
     let temp = createGlyphElem([GLYPH.empty_glyph]);
     cont.appendChild(temp);
 
     temp = createGlyphElem([GLYPH.undo]);
-    temp.addEventListener("click", function(){
-        undo();
-    })
+    temp.addEventListener("click", undo);
     cont.appendChild(temp);
     temp = createGlyphElem([GLYPH.erase]);
-    temp.addEventListener("click", function(){
-        clear();
-    })
-    cont.appendChild(temp);
-    temp = createGlyphElem([GLYPH.store]);
-    temp.addEventListener("click", function(){
-        addCustom();
-    })
+    temp.addEventListener("click", clear);
     cont.appendChild(temp);
 
-    temp = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph]);
+    temp = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph, GLYPH.empty_glyph]);
+    temp.classList.add("glyph_only");
     cont.appendChild(temp);
 
-    PAGE_BTN[0] = createGlyphElem([GLYPH.empty_glyph]);
-    cont.appendChild(PAGE_BTN[0]);
-    PAGE_BTN[1] = createGlyphElem([GLYPH.prev_word]);
-    PAGE_BTN[1].addEventListener("click", function(){
+    temp = createGlyphElem([GLYPH.lexical_line]);
+    temp.classList.add("message_only");
+    temp.addEventListener("click", function() {
+        currentMessage.splice(msgCursor, 0, null);
+        prevMsgCursor = msgCursor;
+        msgCursor++;
+        updateCurrentMessage();
+    });
+    cont.appendChild(temp);
+
+    temp = createGlyphElem([GLYPH.empty]);
+    temp.classList.add("message_only");
+    temp.addEventListener("click", function() {
+        currentMessage.splice(msgCursor, 0, GLYPH.empty_glyph);
+        prevMsgCursor = msgCursor;
+        msgCursor++;
+        updateCurrentMessage();
+    });
+    cont.appendChild(temp);
+
+    temp = createGlyphElem([GLYPH.destroy]);
+    temp.classList.add("message_only");
+    temp.addEventListener("click", function() {
+        currentMessage = [];
+        prevMsgCursor = msgCursor;
+        msgCursor = 0;
+        updateCurrentMessage();
+    });
+    cont.appendChild(temp);
+
+    PAGE_BTN[0] = createGlyphElem([GLYPH.prev_word]);
+    PAGE_BTN[0].addEventListener("click", function(){
         changePage(-1);
     })
-    cont.appendChild(PAGE_BTN[1]);
-    PAGE_BTN[2] = createGlyphElem([GLYPH.next_word]);
-    PAGE_BTN[2].addEventListener("click", function(){
+    cont.appendChild(PAGE_BTN[0]);
+    PAGE_BTN[1] = createGlyphElem([GLYPH.next_word]);
+    PAGE_BTN[1].addEventListener("click", function(){
         changePage(1);
     })
-    cont.appendChild(PAGE_BTN[2]);
+    cont.appendChild(PAGE_BTN[1]);
 }
 
 function addOptions() {
     let cont = eid("modify_screen0");
-    let label = createGlyphElem([GLYPH.highlight, GLYPH.radical, GLYPH.empty_glyph]);
+    let label = createGlyphElem([GLYPH.enter, GLYPH.radical, GLYPH.empty_glyph]);
     cont.appendChild(label);
     
     let btn;
@@ -822,13 +1187,22 @@ function init() {
     writeTitle();
     fillTopBar();
     fillCustomGlyphControl();
+    fillMessageControl();
     listRadicals();
     addOptions();
     load();
+    updateCustomGlyphs(true);
+    updateCurrentMessage(true);
+    updateStoredMessage();
     window.addEventListener("resize", function () {
         listRadicals();
-        updateCustomGlyphs();
+        updateCustomGlyphs(true);
+        updateCurrentMessage(true);
+        updateStoredMessage();
     })
+    eid("notification").appendChild(EMPTY_GLYPH_ELEM);
+    updateUI();
+    updateMsgPageBtn();
 }
 
 init();
