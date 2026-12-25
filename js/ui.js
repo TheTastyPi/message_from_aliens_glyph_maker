@@ -134,7 +134,6 @@ function updateCurrentMessage(noRecord = false) {
         eid("message" + maxMsgPage).classList.remove("hidden");
     }
     updateMsgPageBtn();
-    updateStoredMessage();
 
     if (!noRecord) MSG_UNDO_HISTORY.push([[...currentMessage], prevMsgCursor]);
 }
@@ -739,7 +738,7 @@ function updateStoredMessage() {
 function messageAction(i) {
     switch (customGlyphMode) {
         case 0:
-            currentMessage = storedMessage[i];
+            currentMessage = [...storedMessage[i]];
             prevMsgCursor = msgCursor;
             msgCursor = currentMessage.length;
             updateCurrentMessage();
