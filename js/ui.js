@@ -706,7 +706,9 @@ function updateStoredMessage() {
         MAX_PAGE[3] = 0;
     }
     for (let i = 0; i < storedMessage.length; i++) {
-        let elem = createGlyphElem(getTitle(storedMessage[i]));
+        let title = getTitle(storedMessage[i]);
+        if (title.length === 0) title = [GLYPH.false, GLYPH.name];
+        let elem = createGlyphElem(title);
         elem.addEventListener("click", function() {
             messageAction(i);
         })

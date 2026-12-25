@@ -1543,3 +1543,9 @@ new Glyph({
     arrangement: ARRANGE.VERTICAL,
     mod2: [0, 0, 0.5],
 })
+new Glyph({
+    name: "name",
+    comp1: GLYPH.graphic,
+    comp2: GLYPH.alien,
+    arrangement: ARRANGE.SHELF,
+})
