@@ -591,13 +591,13 @@ function listRadicals() {
 function addCustom() {
     if (UIMode === 1) {
         storedMessage.push([...currentMessage]);
-        updateStoredMessage();
+        updateStoredMessage(true);
         notify([GLYPH.message, GLYPH.is, GLYPH.in, GLYPH.message, GLYPH.de, GLYPH.page]);
         return;
     }
     if (currentGlyph === GLYPH.empty_glyph) return;
     CUSTOM_GLYPH.push(currentGlyph);
-    updateCustomGlyphs()
+    updateCustomGlyphs(true);
     notify([GLYPH.word, GLYPH.is, GLYPH.in, GLYPH.variant, GLYPH.de, GLYPH.page]);
 }
 
@@ -769,7 +769,7 @@ function undoMessageAction() {
     if (MESSAGE_UNDO_HISTORY.length === 1) return;
     MESSAGE_UNDO_HISTORY.pop();
     newMsg = MESSAGE_UNDO_HISTORY[MESSAGE_UNDO_HISTORY.length - 1];
-    storedMessage = newMsg;
+    storedMessage = [...newMsg];
     updateStoredMessage();
 }
 
