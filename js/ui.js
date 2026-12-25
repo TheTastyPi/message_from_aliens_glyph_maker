@@ -134,6 +134,7 @@ function updateCurrentMessage(noRecord = false) {
         eid("message" + maxMsgPage).classList.remove("hidden");
     }
     updateMsgPageBtn();
+    updateStoredMessage();
 
     if (!noRecord) MSG_UNDO_HISTORY.push([[...currentMessage], prevMsgCursor]);
 }
