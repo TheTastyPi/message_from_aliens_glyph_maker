@@ -887,14 +887,15 @@ function notify(glyphs) {
 
 function writeTitle() {
     let cont = eid("top_bar_left");
-    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.de, GLYPH.tool, GLYPH.empty_glyph]);
+    let elem = createGlyphElem([GLYPH.tasty, GLYPH.pi, GLYPH.tool, GLYPH.empty_glyph]);
     cont.appendChild(elem);
 
-    elem = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph]);
+    elem = createGlyphElem([GLYPH.empty_glyph, GLYPH.empty_glyph, GLYPH.empty_glyph]);
     elem.classList.add("glyph_only");
     cont.appendChild(elem);
 
     let btn;
+    
     btn = createGlyphElem([GLYPH.prev_word]);
     btn.id = "msg_page_left";
     btn.classList.add("message_only");
@@ -908,6 +909,18 @@ function writeTitle() {
     btn.classList.add("message_only");
     btn.addEventListener("click", function() {
         changeMsgPage(1);
+    });
+    cont.appendChild(btn);
+
+    btn = createGlyphElem([GLYPH.modify]);
+    btn.classList.add("message_only");
+    btn.addEventListener("click", function() {
+        let pos = msgCursor - 1;
+        if (pos < 0 || currentMessage[pos] === null || currentMessage[pos] === GLYPH.empty_glyph) pos = msgCursor;
+        if (pos > currentMessage.length || currentMessage[pos] === null || currentMessage[pos] === GLYPH.empty_glyph) return;
+        currentGlyph = currentMessage[pos].copy();
+        switchUIMode();
+        updateCurrentGlyph(true);
     });
     cont.appendChild(btn);
 
