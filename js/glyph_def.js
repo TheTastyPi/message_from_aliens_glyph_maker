@@ -1556,3 +1556,16 @@ new Glyph({
     comp2: GLYPH[1],
     arrangement: ARRANGE.HORIZONTAL,
 })
+
+new Glyph({
+    name: "by",
+    comp1: GLYPH.from,
+    arrangement: ARRANGE.DOUBLE,
+})
+
+new Glyph({
+    name: "current",
+    comp1: GLYPH.this,
+    comp2: GLYPH.time,
+    arrangement: ARRANGE.HORIZONTAL,
+})

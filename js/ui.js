@@ -625,6 +625,7 @@ function customGlyphAction(i) {
         case 4:
             CUSTOM_GLYPH.splice(i, 1, currentGlyph.copy());
             updateCustomGlyphs(true);
+            notify([GLYPH.word, GLYPH.replace, GLYPH.by, GLYPH.current, GLYPH.word]);
             break;
     }
 }
@@ -800,6 +801,7 @@ function messageAction(i) {
         case 4:
             storedMessage.splice(i, 1, [...currentMessage]);
             updateStoredMessage(true);
+            notify([GLYPH.message, GLYPH.replace, GLYPH.by, GLYPH.current, GLYPH.message]);
             break;
     }
 }
