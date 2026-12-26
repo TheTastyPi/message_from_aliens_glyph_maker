@@ -781,7 +781,8 @@ function messageAction(i) {
         case 0:
             currentMessage = [...storedMessage[i]];
             prevMsgCursor = msgCursor;
-            msgCursor = currentMessage.length;
+            msgCursor = 0;
+            currentMsgPage = 0;
             updateCurrentMessage(true);
             break;
         case 1:
