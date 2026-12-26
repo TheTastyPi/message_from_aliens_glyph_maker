@@ -35,7 +35,9 @@ class Glyph {
         this.reflect = reflect;
         this.rotation = rotation;
         this.shift = shift;
+    for (let i in mod1) mod1[i] = Math.round(mod1[i] * 100) / 100;
         this.mod1 = mod1;
+    for (let i in mod2) mod2[i] = Math.round(mod2[i] * 100) / 100;
         this.mod2 = mod2;
         this.path = path;
         if (path === null) {
