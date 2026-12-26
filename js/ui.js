@@ -101,6 +101,7 @@ function updateCurrentMessage(record = false) {
         let glyph = currentMessage[i]
         if (line.length === getPageMaxColumn() || !glyph) {
             let newLine = createGlyphElem(line, getPageMaxColumn());
+            if (lineCount === 1) newLine.classList.add("underline");
             let start = i - line.length;
             newLine.addEventListener("click", function(e) {
                 let offset = Math.round(e.clientX / GLYPH_SIZE);
