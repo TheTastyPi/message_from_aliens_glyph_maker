@@ -1008,6 +1008,7 @@ function fillTopBar() {
     temp.addEventListener("click", function() {
         currentMessage = [];
         prevMsgCursor = msgCursor;
+        currentMsgPage = 0;
         msgCursor = 0;
         updateCurrentMessage(true);
     });
