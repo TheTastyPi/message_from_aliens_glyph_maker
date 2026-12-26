@@ -112,14 +112,15 @@ function updateCurrentMessage(record = false) {
             if (start <= msgCursor && msgCursor <= i) {
                 drawCursor(newLine.getContext("2d"), (msgCursor + line.length - i) * GLYPH_SIZE);
             }
-            newPage.append(newLine);
-            if (lineCount === getPageMaxRow(-1)) {
+            if (lineCount > getPageMaxRow(-1)) {
+                lineCount = 1;
                 pageCount++;
                 newPage = document.createElement("div");
                 newPage.id = "message" + pageCount;
                 if (pageCount !== currentMsgPage) newPage.classList.add("hidden");
                 eid("message").appendChild(newPage);
             }
+            newPage.append(newLine);
             if (glyph === null) {
                 line = [];
             } else {
