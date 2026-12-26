@@ -1191,6 +1191,429 @@ new Glyph({
     isBasic: true,
 })
 new Glyph({
+    name: "10",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "20",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "30",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "40",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "50",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "60",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "100",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "200",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "300",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "400",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "500",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "600",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "1000",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "2000",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "3000",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "4000",
+    path: [
+        0.5, 0,
+        0.5, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "5000",
+    path: [
+        2/6, 0,
+        2/6, 1,
+        ,,
+        4/6, 0,
+        4/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "6000",
+    path: [
+        1/6, 0,
+        1/6, 1,
+        ,,
+        3/6, 0,
+        3/6, 1,
+        ,,
+        5/6, 0,
+        5/6, 1,
+        ,,
+        0, 0.5,
+        1, 0.5,
+        ,,
+        0, 0,
+        1, 0,
+        ,,
+        0, -1/8,
+        1, -1/8,
+        ,,
+        0, -2/8,
+        1, -2/8,
+    ],
+    isBasic: true,
+})
+new Glyph({
+    name: "0.1",
+    ...GLYPH[10],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.2",
+    ...GLYPH[20],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.3",
+    ...GLYPH[30],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.4",
+    ...GLYPH[40],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.5",
+    ...GLYPH[50],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.6",
+    ...GLYPH[60],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.01",
+    ...GLYPH[100],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.02",
+    ...GLYPH[200],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.03",
+    ...GLYPH[300],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.04",
+    ...GLYPH[400],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.05",
+    ...GLYPH[500],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.06",
+    ...GLYPH[600],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.001",
+    ...GLYPH[1000],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.002",
+    ...GLYPH[2000],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.003",
+    ...GLYPH[3000],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.004",
+    ...GLYPH[4000],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.005",
+    ...GLYPH[5000],
+    rotation: 2,
+})
+new Glyph({
+    name: "0.006",
+    ...GLYPH[6000],
+    rotation: 2,
+})
+new Glyph({
     name: "line_radical",
     path: [
         0, 0,
