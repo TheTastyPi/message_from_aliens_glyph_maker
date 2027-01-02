@@ -16,7 +16,7 @@ const ARRANGE = {
     NONE: 7,
 }
 
-const SPACE = 0.15;
+const SPACE = 0.175;
 
 const ALL_GLYPHS = [];
 const RADICALS = [];
