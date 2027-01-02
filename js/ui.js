@@ -133,8 +133,8 @@ function updateCurrentMessage(record = false) {
     }
 
     maxMsgPage = pageCount;
-    if (currentPage > maxMsgPage) {
-        currentPage = maxMsgPage;
+    if (currentMsgPage > maxMsgPage) {
+        currentMsgPage = maxMsgPage;
         eid("message" + maxMsgPage).classList.remove("hidden");
     }
     updateMsgPageBtn();
